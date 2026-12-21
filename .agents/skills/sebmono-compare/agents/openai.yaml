@@ -1,0 +1,4 @@
+interface:
+  display_name: "Compare SebMono"
+  short_description: "Measure SebMono against the embedded coding fonts"
+  default_prompt: "Use $sebmono-compare to compare the current SebMono families with the measured baseline and the embedded references."

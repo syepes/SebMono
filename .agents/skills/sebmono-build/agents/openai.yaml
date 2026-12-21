@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build SebMono"
+  short_description: "Rebuild and verify SebMono desktop and web faces"
+  default_prompt: "Use $sebmono-build to rebuild SebMono in an isolated directory and check both font formats."

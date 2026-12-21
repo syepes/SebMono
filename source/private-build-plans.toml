@@ -1,0 +1,497 @@
+[buildPlans.SebMonoCompactCode]
+family = "SebMono Compact Code"
+spacing = "fontconfig-mono"
+noLigation = false
+noCvSs = true
+exportGlyphNames = true
+
+[buildPlans.SebMonoCompactCode.namingOverride]
+version = "1.0.0"
+
+[buildPlans.SebMonoCompactCode.variants]
+inherits = "ss15"
+
+[buildPlans.SebMonoCompactCode.variants.design]
+zero = "dotted"
+one = "base"
+capital-i = "serifed"
+a = "double-storey-tailed"
+l = "tailed"
+g = "single-storey-serifless"
+
+[buildPlans.SebMonoCompactCode.variants.italic]
+a = "double-storey-tailed"
+l = "tailed"
+g = "single-storey-serifless"
+
+[buildPlans.SebMonoCompactCode.ligations]
+inherits = "default-calt"
+enables = ["arrow-r-equal", "arrow-lr-equal", "slasheq", "eqeqeq", "exeqeq", "plus-plus", "minus-minus", "ltgt-diamond"]
+disables = ["ltgt-diamond-tag"]
+
+[buildPlans.SebMonoCompactCode.metricOverride]
+cap = 695
+ascender = 720
+xHeight = 520
+leading = 1220
+
+[buildPlans.SebMonoCompactCode.widths.Normal]
+shape = 495
+menu = 5
+css = "normal"
+
+[buildPlans.SebMonoCompactCode.weights]
+Regular = { shape = 400, menu = 400, css = 400 }
+Medium = { shape = 500, menu = 500, css = 500 }
+SemiBold = { shape = 600, menu = 600, css = 600 }
+Bold = { shape = 700, menu = 700, css = 700 }
+
+[buildPlans.SebMonoCompactCode.slopes]
+Upright = { angle = 0, shape = "upright", menu = "upright", css = "normal" }
+Italic = { angle = 8, shape = "italic", menu = "italic", css = "italic" }
+
+[buildPlans.SebMonoCompact]
+family = "SebMono Compact"
+spacing = "fixed"
+noLigation = true
+noCvSs = true
+exportGlyphNames = true
+
+[buildPlans.SebMonoCompact.namingOverride]
+version = "1.0.0"
+
+[buildPlans.SebMonoCompact.variants]
+inherits = "ss15"
+
+[buildPlans.SebMonoCompact.variants.design]
+zero = "dotted"
+one = "base"
+capital-i = "serifed"
+a = "double-storey-tailed"
+l = "tailed"
+g = "single-storey-serifless"
+
+[buildPlans.SebMonoCompact.variants.italic]
+a = "double-storey-tailed"
+l = "tailed"
+g = "single-storey-serifless"
+
+[buildPlans.SebMonoCompact.metricOverride]
+cap = 695
+ascender = 720
+xHeight = 520
+leading = 1220
+
+[buildPlans.SebMonoCompact.widths.Normal]
+shape = 495
+menu = 5
+css = "normal"
+
+[buildPlans.SebMonoCompact.weights]
+Regular = { shape = 400, menu = 400, css = 400 }
+Medium = { shape = 500, menu = 500, css = 500 }
+SemiBold = { shape = 600, menu = 600, css = 600 }
+Bold = { shape = 700, menu = 700, css = 700 }
+
+[buildPlans.SebMonoCompact.slopes]
+Upright = { angle = 0, shape = "upright", menu = "upright", css = "normal" }
+Italic = { angle = 8, shape = "italic", menu = "italic", css = "italic" }
+
+[buildPlans.SebMonoComfortableCode]
+family = "SebMono Comfortable Code"
+spacing = "fontconfig-mono"
+noLigation = false
+noCvSs = true
+exportGlyphNames = true
+
+[buildPlans.SebMonoComfortableCode.namingOverride]
+version = "1.0.0"
+
+[buildPlans.SebMonoComfortableCode.variants]
+inherits = "ss15"
+
+[buildPlans.SebMonoComfortableCode.variants.design]
+zero = "dotted"
+one = "base"
+capital-i = "serifed"
+a = "double-storey-tailed"
+l = "tailed"
+g = "single-storey-serifless"
+
+[buildPlans.SebMonoComfortableCode.variants.italic]
+a = "double-storey-tailed"
+l = "tailed"
+g = "single-storey-serifless"
+
+[buildPlans.SebMonoComfortableCode.ligations]
+inherits = "default-calt"
+enables = ["arrow-r-equal", "arrow-lr-equal", "slasheq", "eqeqeq", "exeqeq", "plus-plus", "minus-minus", "ltgt-diamond"]
+disables = ["ltgt-diamond-tag"]
+
+[buildPlans.SebMonoComfortableCode.metricOverride]
+cap = 695
+ascender = 720
+xHeight = 520
+leading = 1250
+
+[buildPlans.SebMonoComfortableCode.widths.Normal]
+shape = 515
+menu = 5
+css = "normal"
+
+[buildPlans.SebMonoComfortableCode.weights]
+Regular = { shape = 400, menu = 400, css = 400 }
+Medium = { shape = 500, menu = 500, css = 500 }
+SemiBold = { shape = 600, menu = 600, css = 600 }
+Bold = { shape = 700, menu = 700, css = 700 }
+
+[buildPlans.SebMonoComfortableCode.slopes]
+Upright = { angle = 0, shape = "upright", menu = "upright", css = "normal" }
+Italic = { angle = 8, shape = "italic", menu = "italic", css = "italic" }
+
+[buildPlans.SebMonoComfortable]
+family = "SebMono Comfortable"
+spacing = "fixed"
+noLigation = true
+noCvSs = true
+exportGlyphNames = true
+
+[buildPlans.SebMonoComfortable.namingOverride]
+version = "1.0.0"
+
+[buildPlans.SebMonoComfortable.variants]
+inherits = "ss15"
+
+[buildPlans.SebMonoComfortable.variants.design]
+zero = "dotted"
+one = "base"
+capital-i = "serifed"
+a = "double-storey-tailed"
+l = "tailed"
+g = "single-storey-serifless"
+
+[buildPlans.SebMonoComfortable.variants.italic]
+a = "double-storey-tailed"
+l = "tailed"
+g = "single-storey-serifless"
+
+[buildPlans.SebMonoComfortable.metricOverride]
+cap = 695
+ascender = 720
+xHeight = 520
+leading = 1250
+
+[buildPlans.SebMonoComfortable.widths.Normal]
+shape = 515
+menu = 5
+css = "normal"
+
+[buildPlans.SebMonoComfortable.weights]
+Regular = { shape = 400, menu = 400, css = 400 }
+Medium = { shape = 500, menu = 500, css = 500 }
+SemiBold = { shape = 600, menu = 600, css = 600 }
+Bold = { shape = 700, menu = 700, css = 700 }
+
+[buildPlans.SebMonoComfortable.slopes]
+Upright = { angle = 0, shape = "upright", menu = "upright", css = "normal" }
+Italic = { angle = 8, shape = "italic", menu = "italic", css = "italic" }
+
+[buildPlans.SebMonoSlimCode]
+family = "SebMono Slim Code"
+spacing = "fontconfig-mono"
+noLigation = false
+noCvSs = true
+exportGlyphNames = true
+
+[buildPlans.SebMonoSlimCode.namingOverride]
+version = "1.0.0"
+
+[buildPlans.SebMonoSlimCode.variants]
+inherits = "ss15"
+
+[buildPlans.SebMonoSlimCode.variants.design]
+zero = "dotted"
+one = "base"
+capital-i = "serifed"
+a = "double-storey-tailed"
+l = "tailed"
+g = "single-storey-serifless"
+
+[buildPlans.SebMonoSlimCode.variants.italic]
+a = "double-storey-tailed"
+l = "tailed"
+g = "single-storey-serifless"
+
+[buildPlans.SebMonoSlimCode.ligations]
+inherits = "default-calt"
+enables = ["arrow-r-equal", "arrow-lr-equal", "slasheq", "eqeqeq", "exeqeq", "plus-plus", "minus-minus", "ltgt-diamond"]
+disables = ["ltgt-diamond-tag"]
+
+[buildPlans.SebMonoSlimCode.metricOverride]
+cap = 695
+ascender = 720
+xHeight = 520
+leading = 1200
+
+[buildPlans.SebMonoSlimCode.widths.Normal]
+shape = 475
+menu = 5
+css = "normal"
+
+[buildPlans.SebMonoSlimCode.weights]
+Regular = { shape = 400, menu = 400, css = 400 }
+Medium = { shape = 500, menu = 500, css = 500 }
+SemiBold = { shape = 600, menu = 600, css = 600 }
+Bold = { shape = 700, menu = 700, css = 700 }
+
+[buildPlans.SebMonoSlimCode.slopes]
+Upright = { angle = 0, shape = "upright", menu = "upright", css = "normal" }
+Italic = { angle = 8, shape = "italic", menu = "italic", css = "italic" }
+
+[buildPlans.SebMonoSlim]
+family = "SebMono Slim"
+spacing = "fixed"
+noLigation = true
+noCvSs = true
+exportGlyphNames = true
+
+[buildPlans.SebMonoSlim.namingOverride]
+version = "1.0.0"
+
+[buildPlans.SebMonoSlim.variants]
+inherits = "ss15"
+
+[buildPlans.SebMonoSlim.variants.design]
+zero = "dotted"
+one = "base"
+capital-i = "serifed"
+a = "double-storey-tailed"
+l = "tailed"
+g = "single-storey-serifless"
+
+[buildPlans.SebMonoSlim.variants.italic]
+a = "double-storey-tailed"
+l = "tailed"
+g = "single-storey-serifless"
+
+[buildPlans.SebMonoSlim.metricOverride]
+cap = 695
+ascender = 720
+xHeight = 520
+leading = 1200
+
+[buildPlans.SebMonoSlim.widths.Normal]
+shape = 475
+menu = 5
+css = "normal"
+
+[buildPlans.SebMonoSlim.weights]
+Regular = { shape = 400, menu = 400, css = 400 }
+Medium = { shape = 500, menu = 500, css = 500 }
+SemiBold = { shape = 600, menu = 600, css = 600 }
+Bold = { shape = 700, menu = 700, css = 700 }
+
+[buildPlans.SebMonoSlim.slopes]
+Upright = { angle = 0, shape = "upright", menu = "upright", css = "normal" }
+Italic = { angle = 8, shape = "italic", menu = "italic", css = "italic" }
+
+
+[buildPlans.SebMonoMicroCode]
+family = "SebMono Micro Code"
+spacing = "fontconfig-mono"
+noLigation = false
+noCvSs = true
+exportGlyphNames = true
+
+[buildPlans.SebMonoMicroCode.namingOverride]
+version = "1.0.0"
+
+[buildPlans.SebMonoMicroCode.variants]
+inherits = "ss15"
+
+[buildPlans.SebMonoMicroCode.variants.design]
+zero = "dotted"
+one = "base"
+capital-i = "serifed"
+a = "double-storey-tailed"
+l = "tailed"
+g = "single-storey-serifless"
+
+[buildPlans.SebMonoMicroCode.variants.italic]
+a = "double-storey-tailed"
+l = "tailed"
+g = "single-storey-serifless"
+
+[buildPlans.SebMonoMicroCode.ligations]
+inherits = "default-calt"
+enables = ["arrow-r-equal", "arrow-lr-equal", "slasheq", "eqeqeq", "exeqeq", "plus-plus", "minus-minus", "ltgt-diamond"]
+disables = ["ltgt-diamond-tag"]
+
+[buildPlans.SebMonoMicroCode.metricOverride]
+cap = 695
+ascender = 720
+xHeight = 520
+leading = 1200
+
+[buildPlans.SebMonoMicroCode.widths.Normal]
+shape = 430
+menu = 5
+css = "normal"
+
+[buildPlans.SebMonoMicroCode.weights]
+Regular = { shape = 400, menu = 400, css = 400 }
+Medium = { shape = 500, menu = 500, css = 500 }
+SemiBold = { shape = 600, menu = 600, css = 600 }
+Bold = { shape = 700, menu = 700, css = 700 }
+
+[buildPlans.SebMonoMicroCode.slopes]
+Upright = { angle = 0, shape = "upright", menu = "upright", css = "normal" }
+Italic = { angle = 8, shape = "italic", menu = "italic", css = "italic" }
+
+[buildPlans.SebMonoMicro]
+family = "SebMono Micro"
+spacing = "fixed"
+noLigation = true
+noCvSs = true
+exportGlyphNames = true
+
+[buildPlans.SebMonoMicro.namingOverride]
+version = "1.0.0"
+
+[buildPlans.SebMonoMicro.variants]
+inherits = "ss15"
+
+[buildPlans.SebMonoMicro.variants.design]
+zero = "dotted"
+one = "base"
+capital-i = "serifed"
+a = "double-storey-tailed"
+l = "tailed"
+g = "single-storey-serifless"
+
+[buildPlans.SebMonoMicro.variants.italic]
+a = "double-storey-tailed"
+l = "tailed"
+g = "single-storey-serifless"
+
+[buildPlans.SebMonoMicro.metricOverride]
+cap = 695
+ascender = 720
+xHeight = 520
+leading = 1200
+
+[buildPlans.SebMonoMicro.widths.Normal]
+shape = 430
+menu = 5
+css = "normal"
+
+[buildPlans.SebMonoMicro.weights]
+Regular = { shape = 400, menu = 400, css = 400 }
+Medium = { shape = 500, menu = 500, css = 500 }
+SemiBold = { shape = 600, menu = 600, css = 600 }
+Bold = { shape = 700, menu = 700, css = 700 }
+
+[buildPlans.SebMonoMicro.slopes]
+Upright = { angle = 0, shape = "upright", menu = "upright", css = "normal" }
+Italic = { angle = 8, shape = "italic", menu = "italic", css = "italic" }
+
+
+[buildPlans.SebMonoNanoCode]
+family = "SebMono Nano Code"
+spacing = "fontconfig-mono"
+noLigation = false
+noCvSs = true
+exportGlyphNames = true
+
+[buildPlans.SebMonoNanoCode.namingOverride]
+version = "1.0.0"
+
+[buildPlans.SebMonoNanoCode.variants]
+inherits = "ss15"
+
+[buildPlans.SebMonoNanoCode.variants.design]
+zero = "dotted"
+one = "base"
+capital-i = "serifed"
+a = "double-storey-tailed"
+l = "tailed"
+g = "single-storey-serifless"
+
+[buildPlans.SebMonoNanoCode.variants.italic]
+a = "double-storey-tailed"
+l = "tailed"
+g = "single-storey-serifless"
+
+[buildPlans.SebMonoNanoCode.ligations]
+inherits = "default-calt"
+enables = ["arrow-r-equal", "arrow-lr-equal", "slasheq", "eqeqeq", "exeqeq", "plus-plus", "minus-minus", "ltgt-diamond"]
+disables = ["ltgt-diamond-tag"]
+
+[buildPlans.SebMonoNanoCode.metricOverride]
+cap = 695
+ascender = 720
+xHeight = 520
+leading = 1200
+
+[buildPlans.SebMonoNanoCode.widths.Normal]
+shape = 416
+menu = 5
+css = "normal"
+
+[buildPlans.SebMonoNanoCode.weights]
+Regular = { shape = 400, menu = 400, css = 400 }
+Medium = { shape = 500, menu = 500, css = 500 }
+SemiBold = { shape = 600, menu = 600, css = 600 }
+Bold = { shape = 700, menu = 700, css = 700 }
+
+[buildPlans.SebMonoNanoCode.slopes]
+Upright = { angle = 0, shape = "upright", menu = "upright", css = "normal" }
+Italic = { angle = 8, shape = "italic", menu = "italic", css = "italic" }
+
+[buildPlans.SebMonoNano]
+family = "SebMono Nano"
+spacing = "fixed"
+noLigation = true
+noCvSs = true
+exportGlyphNames = true
+
+[buildPlans.SebMonoNano.namingOverride]
+version = "1.0.0"
+
+[buildPlans.SebMonoNano.variants]
+inherits = "ss15"
+
+[buildPlans.SebMonoNano.variants.design]
+zero = "dotted"
+one = "base"
+capital-i = "serifed"
+a = "double-storey-tailed"
+l = "tailed"
+g = "single-storey-serifless"
+
+[buildPlans.SebMonoNano.variants.italic]
+a = "double-storey-tailed"
+l = "tailed"
+g = "single-storey-serifless"
+
+[buildPlans.SebMonoNano.metricOverride]
+cap = 695
+ascender = 720
+xHeight = 520
+leading = 1200
+
+[buildPlans.SebMonoNano.widths.Normal]
+shape = 416
+menu = 5
+css = "normal"
+
+[buildPlans.SebMonoNano.weights]
+Regular = { shape = 400, menu = 400, css = 400 }
+Medium = { shape = 500, menu = 500, css = 500 }
+SemiBold = { shape = 600, menu = 600, css = 600 }
+Bold = { shape = 700, menu = 700, css = 700 }
+
+[buildPlans.SebMonoNano.slopes]
+Upright = { angle = 0, shape = "upright", menu = "upright", css = "normal" }
+Italic = { angle = 8, shape = "italic", menu = "italic", css = "italic" }
+

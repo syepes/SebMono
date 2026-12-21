@@ -1,0 +1,4 @@
+interface:
+  display_name: "Inspect SebMono"
+  short_description: "Trace glyphs and metrics to the SebMono recipe"
+  default_prompt: "Use $sebmono-inspect to explain how SebMono controls width, glyph shapes, and cursor spacing."

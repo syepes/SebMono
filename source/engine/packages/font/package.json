@@ -1,0 +1,26 @@
+{
+  "name": "@iosevka/font",
+  "version": "34.9.2",
+  "private": true,
+  "exports": {
+    ".": "./src/index.mjs",
+    "./anchor": "./src/anchor.mjs",
+    "./point": "./src/point.mjs",
+    "./transform": "./src/transform.mjs"
+  },
+  "dependencies": {
+    "@iarna/toml": "^2.2.5",
+    "@iosevka/font-glyphs": "34.9.2",
+    "@iosevka/font-otl": "34.9.2",
+    "@iosevka/geometry": "34.9.2",
+    "@iosevka/geometry-cache": "34.9.2",
+    "@iosevka/glyph": "34.9.2",
+    "@iosevka/param": "34.9.2",
+    "@iosevka/util": "34.9.2",
+    "harfbuzzjs": "^1.6.4",
+    "ot-builder": "^1.8.1",
+    "semver": "^7.8.5",
+    "is-in-ci": "^2.0.0",
+    "@msgpack/msgpack": "^3.1.3"
+  }
+}

@@ -1,0 +1,6 @@
+SebMono @VERSION@ is a custom build of Iosevka 34.9.2.
+Victor Mono © 2024 Rune Bjørnerås.
+IBM Plex Mono © 2017 IBM Corp. with Reserved Font Name "Plex".
+OpenMono © 2015-2026 Renzhi Li, © 2025 Ahmed Hatem, © 2026 Anomaly.
+Intel One Mono © 2023-2026 The Intel One Mono Project Authors (https://github.com/intel/intel-one-mono).
+Iosevka and SebMono

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Enhance SebMono"
+  short_description: "Refine SebMono glyphs, spacing, and ligatures"
+  default_prompt: "Use $sebmono-enhance to improve a SebMono glyph and verify the result in code and terminal samples."
