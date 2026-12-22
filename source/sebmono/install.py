@@ -22,17 +22,19 @@ from sebmono.engine.model import FACES
 from sebmono.locking import locked
 from sebmono.paths import ROOT
 
+PLATFORM = sys.platform
+
 
 def locations():
     home = Path.home()
-    if sys.platform == "darwin":
+    if PLATFORM == "darwin":
         return home / "Library/Fonts", Path("/Library/Fonts")
-    if sys.platform == "linux":
+    if PLATFORM == "linux":
         data = Path(os.environ.get("XDG_DATA_HOME", ""))
         if not data.is_absolute():
             data = home / ".local/share"
         return data / "fonts", Path("/usr/local/share/fonts")
-    if sys.platform == "win32":
+    if PLATFORM == "win32":
         if not all(os.getenv(k) for k in ("LOCALAPPDATA", "WINDIR")):
             raise ValueError("Missing Windows font directories")
         return Path(os.environ["LOCALAPPDATA"]) / "Microsoft/Windows/Fonts", Path(
@@ -136,7 +138,7 @@ def run(*args):
 @contextmanager
 def directory_lock(directory, elevated):
     # Serialize installers from different checkouts without leaving a lock in Fonts.
-    if sys.platform == "win32":
+    if PLATFORM == "win32":
         with locked(directory / ".sebmono"):
             yield
         return
@@ -215,7 +217,7 @@ def apply(changes, elevated, system=False):
             with staged(item.source, item.target, item.digest, elevated) as stage:
                 publish(stage, item.target, item.previous, elevated)
                 installed.append(item)
-        if sys.platform == "win32":
+        if PLATFORM == "win32":
             from sebmono.windows import register
 
             register(changes, system)
@@ -323,8 +325,6 @@ def uninstall(args):
 
 
 def install(args):
-    from sebmono.distribution import fetch
-
     directory, other, elevated = destination(args.system)
     selected = pipeline.select(args)
     if not args.from_release:
@@ -333,11 +333,12 @@ def install(args):
         tempfile.TemporaryDirectory() as work,
         nullcontext() if args.from_release else locked(ROOT / ".sebmono"),
     ):
-        sources = (
-            fetch(Path(work), selected)
-            if args.from_release
-            else {s: v for s, v in release(ROOT).items() if s in selected}
-        )
+        if args.from_release:
+            from sebmono.distribution import fetch
+
+            sources = fetch(Path(work), selected)
+        else:
+            sources = {s: v for s, v in release(ROOT).items() if s in selected}
         overlap = inventory(other).keys() & sources.keys()
         if overlap:
             print(
@@ -379,7 +380,7 @@ def install(args):
 
 
 def refresh(changes, elevated, directory):
-    if changes and sys.platform == "linux":
+    if changes and PLATFORM == "linux":
         command = ["/usr/bin/sudo", "/usr/bin/fc-cache"] if elevated else ["fc-cache"]
         try:
             run(*command, "-f", directory)

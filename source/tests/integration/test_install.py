@@ -21,12 +21,12 @@ from sebmono.engine.model import FACES
 class LocationTests(unittest.TestCase):
     def test_platform_defaults(self):
         with patch.object(Path, "home", return_value=Path("/home/test")):
-            with patch.object(sys, "platform", "darwin"):
+            with patch.object(install, "PLATFORM", "darwin"):
                 self.assertEqual(
                     install.locations(),
                     (Path("/home/test/Library/Fonts"), Path("/Library/Fonts")),
                 )
-            with patch.object(sys, "platform", "linux"):
+            with patch.object(install, "PLATFORM", "linux"):
                 for value in ("", "relative"):
                     with patch.dict(os.environ, XDG_DATA_HOME=value):
                         self.assertEqual(
@@ -42,7 +42,7 @@ class LocationTests(unittest.TestCase):
                     )
 
     def test_unsupported_platform(self):
-        with patch.object(sys, "platform", "other"), self.assertRaises(ValueError):
+        with patch.object(install, "PLATFORM", "other"), self.assertRaises(ValueError):
             install.locations()
 
 
@@ -85,7 +85,7 @@ class InstallTests(unittest.TestCase):
             patch.object(install, "locations", return_value=(self.user, self.system))
         )
         self.build = self.enterContext(patch.object(install.pipeline, "run"))
-        self.enterContext(patch.object(sys, "platform", "darwin"))
+        self.enterContext(patch.object(install, "PLATFORM", "darwin"))
         self.commands = self.enterContext(patch.object(install, "run"))
 
     def invoke(self, *args):
@@ -93,6 +93,11 @@ class InstallTests(unittest.TestCase):
         with redirect_stdout(output), redirect_stderr(output):
             cli.dispatch(cli.parser().parse_args(["install", *args]))
         return output.getvalue()
+
+    def test_local_install_does_not_import_release_downloader(self):
+        with patch.dict(sys.modules, {"sebmono.distribution": None}):
+            self.assertIn("80 planned", self.invoke("--dry-run"))
+        self.build.assert_called_once()
 
     def test_partial_install_repeat_and_explicit_update(self):
         for source in self.sources[:48]:
@@ -210,13 +215,13 @@ class InstallTests(unittest.TestCase):
         self.assertFalse(list(self.user.iterdir()))
 
     def test_linux_refresh_only_after_changes(self):
-        with patch.object(sys, "platform", "linux"):
+        with patch.object(install, "PLATFORM", "linux"):
             self.invoke()
             self.invoke()
             self.commands.assert_called_once_with("fc-cache", "-f", self.user)
 
     def test_refresh_failure_reports_installed_files(self):
-        with patch.object(sys, "platform", "linux"):
+        with patch.object(install, "PLATFORM", "linux"):
             self.commands.side_effect = FileNotFoundError("fc-cache")
             with self.assertRaisesRegex(
                 OSError, "Fonts installed but cache refresh failed"
@@ -280,7 +285,7 @@ class InstallTests(unittest.TestCase):
 
     def test_windows_scopes_and_registry_rollback(self):
         with (
-            patch.object(sys, "platform", "win32"),
+            patch.object(install, "PLATFORM", "win32"),
             patch("sebmono.windows.register", side_effect=PermissionError()),
         ):
             with self.assertRaises(PermissionError):
