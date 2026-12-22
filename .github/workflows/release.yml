@@ -100,7 +100,8 @@ jobs:
             echo "::error::A release or draft already exists for $tag."
             exit 1
           fi
-          commit=$(gh api "repos/$repo/commits/tags/$tag" --jq .sha)
+          # Resolve the full tag ref to its commit, including for annotated tags.
+          commit=$(gh api "repos/$repo/commits/refs/tags/$tag" --jq .sha)
           if [[ "$commit" != "$GITHUB_SHA" ]]; then
             echo "::error::$tag moved from $GITHUB_SHA to $commit."
             exit 1
