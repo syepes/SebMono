@@ -1,0 +1,15 @@
+[build-system]
+requires = ["maturin==1.16.0"]
+build-backend = "maturin"
+[project]
+name = "sebmono-geometry"
+version = "1.0.0"
+requires-python = ">=3.11"
+
+[tool.uv]
+cache-keys = [
+  { file = "pyproject.toml" },
+  { file = "Cargo.toml" },
+  { file = "Cargo.lock" },
+  { file = "src/**/*.rs" },
+]

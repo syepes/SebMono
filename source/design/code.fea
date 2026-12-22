@@ -1,0 +1,5 @@
+lookup FirstAmp { sub ampersand by ampersand.join-r; } FirstAmp;
+lookup LastAmp { sub ampersand by ampersand.join-l; } LastAmp;
+feature calt {
+    sub ampersand' lookup FirstAmp ampersand' lookup LastAmp;
+} calt;

@@ -1,54 +1,52 @@
 ---
 name: sebmono-build
-description: Build SebMono from its local glyph sources, produce a single family or the complete release, and verify existing TTF, WOFF2, CSS, specimen and checksum outputs.
+description: Compile, package or verify SebMono TTF and WOFF2 files with uv and the Python and Rust engine. Use for full releases, scoped rebuilds, fontc checks and cache recovery.
 ---
 
 # Build and verify SebMono
 
-Run from the SebMono root.
-Use the local [build script](../../../source/build.py) with uv, Python 3.14+, Node.js and npm.
-The [uv lockfile](../../../source/uv.lock) and [npm lockfile](../../../source/engine/package-lock.json) select the dependencies.
-The tested versions are in [the project guide](../../../README.md#build-from-source).
+Run commands from the SebMono root with uv and stable Rust installed.
+The [builder](../../../source/sebmono/build/pipeline.py) resolves relative arguments from `source/` when run with `--directory source`.
+Keep the [Python lock](../../../source/uv.lock), [Rust lock](../../../source/crates/geometry/Cargo.lock) and bundled Fontra wheel available.
 
-## Pick the scope
+## Select the output
 
-- To verify existing files, skip compilation and use the read-only commands below.
-- For a design iteration, choose the Standard plan key for the desired width and run `uv run --locked --directory source build.py --family SebMonoNano`.
-  Expect 16 styles in both formats and a license in a fresh output directory.
-  An existing release also rebuilds any affected siblings.
-- For a complete release, run `uv run --locked --directory source build.py`.
-  Add `--jobs 2` to reduce parallelism on memory-constrained machines.
-
-By default the build updates `build/TTF/` and `build/WOFF2/` under the project root.
-For an experiment, use `--out /absolute/path/to/experiment` to keep its `build/` and preview separate.
-The engine uses unhinted targets and caches dependencies and compiled drawings under `source/.sebmono-cache/`.
-Edit the recipe and original engine in `source/`.
-Use `uv run --locked --directory source build.py --clean` for an independent rebuild.
-Check the hashes of a clean and an incremental build with the same inputs.
-An interrupted publish is recovered on the next run using the output directory's `.sebmono/` records.
-Leave those records in place.
-`finish.py` normalizes the results, emits both formats and shapes each output.
-When the output has all five families, `assemble.py` refreshes `build/WOFF2/seb-mono.css`, `Compare.html` and `build/SHA256SUMS.txt`.
-
-## Verify the result
-
-Use uv from the project root for both a new build and an existing release.
+- To verify existing files, go directly to the checks below.
+- For a complete release, run `uv run --locked --directory source sebmono build`.
+  It writes 80 TTFs and 80 WOFF2s under `build/`, plus the stylesheet, license, checksums and root `Compare.html`.
+- For an isolated release, append `--out .cache/review`.
+  A preview with a shared output directory also rebuilds previously published faces affected by source changes.
+- For a single face, select width, slope and edition explicitly.
+  For example, the following commands build and verify Nano Regular Code.
 
 ```sh
-uv run --locked --project source python -B .agents/skills/sebmono-build/scripts/verify.py .
+uv run --locked --directory source sebmono build --out .cache/one --family Nano --style Regular --edition Code
+uv run --locked --directory source sebmono verify .cache/one --face SebMonoNanoCode-Regular
 ```
 
-For a complete candidate, replace `.` with the output root containing `build/` and `Compare.html`.
-[The verifier](scripts/verify.py) checks the expected file set, plan metrics, names, versions, weights, slopes, fixed pitch, glyph advances, combining marks, operator clusters, matching coverage and packaging.
-It compares the copyright, manufacturer, designer and description in both formats with the [shared naming fields](../../../source/engine/params/parameters.toml).
-The full check expects all five families, with eight Standard and eight Code faces per family.
-When publishing a release, run `uv run --locked --directory source compatibility.py` after verification to regenerate the separate ten-family TTF archive.
-For a staged build, append `--root /absolute/path/to/experiment`.
-Test the two desktop packages separately because they share PostScript names.
-For a single family, check the 16 `PASS` results on a fresh build or the verified hashes on an unchanged repeat.
+The five family arguments are Nano, Micro, Slim, Compact and Comfortable.
+Use style names such as `Italic` or `SemiBoldItalic` and editions `Standard` or `Code`.
+Omit the style and edition to build 16 faces for one family.
+Only a complete set produces the specimen and manifest.
 
-Compare an unchanged rebuild's `build/SHA256SUMS.txt` with the shipped manifest.
-For intentional changes, inspect the affected families and use [the comparison workflow](../sebmono-compare/SKILL.md).
-Report the candidate path and what passed.
-Keep the shipped release intact unless the task includes updating it.
-When updating it, promote the verified fonts, stylesheet, specimen, license and manifest together.
+## Check the full release
+
+```sh
+uv run --locked --directory source sebmono verify
+uv run --locked --directory source python -m unittest discover -s tests
+cargo test --locked --manifest-path source/crates/geometry/Cargo.toml
+```
+
+For a separate release, pass its output root to [`sebmono verify`](../../../source/sebmono/qa/verify.py).
+Verify naming against [naming.toml](../../../source/design/naming.toml), weights and line heights against [metadata.py](../../../source/sebmono/engine/metadata.py), and the complete Unicode map against [unicode.json](../../../source/design/unicode.json).
+The verifier checks both encodings and HarfBuzz cluster alignment.
+Full verification also checks CSS, the offline specimen and all font checksums.
+
+## Diagnose a discrepancy
+
+Rust edits trigger a rebuild through uv automatically.
+To force a fresh extension build, run `uv sync --locked --directory source --reinstall-package sebmono-geometry`.
+Use `--clean` to rebuild selected faces even if their input hashes match.
+See [cache recovery](../../../source/docs/performance.md) before touching a publication journal.
+For an independent check, run `uv run --locked --directory source sebmono build --compiler fontc`, then `uv run --locked --directory source sebmono audit .cache/fontc`.
+Report the output directory, compiler, rebuilt and reused counts, and which checks passed.

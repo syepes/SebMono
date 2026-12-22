@@ -1,14 +1,30 @@
 [project]
 name = "sebmono"
 version = "1.0.0"
-description = "Build and verify SebMono desktop and web fonts"
 requires-python = ">=3.11"
 dependencies = [
-    "brotli>=1.2.1",
-    "fonttools>=4.69.1",
-    "uharfbuzz>=0.57.0",
-    "unicodedata2>=18.0.0",
+  "aiohttp>=3.14.5",
+  "pillow>=13.0.0",
+  "brotli>=1.2.1",
+  "fonttools>=4.69.1",
+  "uharfbuzz>=0.57.0",
+  "unicodedata2>=18.0.0",
+  "fontc==2.0.1",
+  "ufolib2>=0.19.1",
+  "sebmono-geometry",
+  "fontra",
 ]
 
-[tool.uv]
-package = false
+[project.scripts]
+sebmono = "sebmono.cli:main"
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["sebmono"]
+
+[tool.uv.sources]
+sebmono-geometry = { path = "crates/geometry" }
+fontra = { path = "vendor/fontra/fontra-0.0.0+c17f2a1-py3-none-any.whl" }

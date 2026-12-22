@@ -1,4 +1,4 @@
 interface:
   display_name: "Build SebMono"
-  short_description: "Rebuild and verify SebMono desktop and web faces"
-  default_prompt: "Use $sebmono-build to rebuild SebMono in an isolated directory and check both font formats."
+  short_description: "Build and verify SebMono with Python, Rust and uv"
+  default_prompt: "Use $sebmono-build to compile a SebMono release and verify all desktop and web faces."

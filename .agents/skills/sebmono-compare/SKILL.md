@@ -1,46 +1,54 @@
 ---
 name: sebmono-compare
-description: Compare SebMono with a candidate build or other monospace fonts using measured density, equal x-height, glyph coverage, shaping and the offline specimen. Use for readability reviews, regression checks and baseline refreshes.
+description: Measure SebMono density, Unicode coverage, legibility and operator behavior against a saved baseline, other monospace fonts or a second build. Use for visual reviews, compiler parity and regression reports.
 ---
 
 # Compare SebMono
 
-Read the [measured reference](references/baseline.md) for the starting values and exact input hashes.
-The comparison uses both Regular and Regular Code across five families in `build/TTF/` and six compiled samples from `source/specimen/references/`.
-The `REFERENCES` list in `source/assemble.py` supplies both the report and the offline page.
-Keep each reference's exact width and version attached to the result.
+Run commands from the SebMono root.
+Use the [measured baseline](references/baseline.md) for all ten Regular faces and the six compiled [reference fonts](../../../source/comparison/references/).
+The [assembler](../../../source/sebmono/build/assemble.py) orders families and references from narrower to wider cells.
 
-## Measure
+## Choose a comparison
 
-Run from the SebMono root with [the locked dependencies](../../../source/uv.lock).
+- To check the release, run `uv run --locked --directory source sebmono compare --check`.
+  [The report](../../../source/sebmono/qa/compare.py) includes geometry, mapping counts, operator results and SHA-256 hashes.
+  Review a hash change separately from a metric or shaping change.
+- To inspect an isolated build, use `--root .cache/review` without `--check`.
+  The argument points to the directory containing `build/`.
+  The report selects upright Regular faces and accepts additional static weight-400 font files as positional arguments.
+- To check compiler parity for one face, build the release, then run the following commands.
 
 ```sh
-compare=.agents/skills/sebmono-compare/scripts/compare.py
-uv run --locked --project source python -B "$compare" --check
-uv run --locked --project source python -B "$compare" --root /absolute/path/to/experiment
-uv run --locked --project source python -B "$compare" /path/to/AnotherMono-Regular.ttf
+uv run --locked --directory source sebmono build --compiler fontc --family Nano --edition Code --style Regular
+uv run --locked --directory source sebmono audit .cache/fontc --face SebMonoNanoCode-Regular
 ```
 
-[The script](scripts/compare.py) prints Markdown by default.
-`--check` compares the generated report with the saved baseline, prints a diff and returns 1 for changes.
-Pass the parent of `build/` to `--root` with `--check` for a complete candidate.
-A single-family report contains both editions of that width and the references.
-Use static upright 400 instances for extra fonts and label any missing metrics.
-To refresh intentionally, generate into a temporary file, review the differences and move it to `references/baseline.md` only after validating the full release.
+The audit checks glyph order, coverage, advances and contour geometry.
+A nonzero exit indicates differences or missing inputs.
+Remove the selectors and `--face` to check the entire matrix.
 
-## Interpret and inspect
+## Assess readability
 
-- Compare advances in em, using each file's own units per em.
-  The bundled Victor Mono uses 1,100 units per em.
-  At fixed size the column estimate is `floor(960 × UPM / (px × advance))`.
-  At matched lowercase height use `floor(960 × sxHeight / (8.32 × advance))`.
-- Compare density, x-height, vertical space, character distinction and missing glyphs separately.
-  A changed file hash can reflect a naming change, so inspect metric and glyph differences before calling a regression.
-- Open the [offline specimen](../../../Compare.html) or the full candidate's own `Compare.html`.
-  Reset, choose Regular upright at 16 px, enable references and turn off wrapping.
-  Compare Readability, Fixed-width grid, Operators, Terminal and Logs in both themes.
-  Toggle Code ligatures, then Standard.
-  The references stay upright at 400 and share the feature toggle.
-- Distinguish the page's visible pane measurements from the 960 px estimates.
-  For a terminal result, also record client, point size, DPI, available pixels, cell rounding, rows and columns.
-  Recheck the target app before making claims about fallback, caret positions or legibility.
+Open [Compare.html](../../../Compare.html) or the full experiment's own specimen.
+Reset, choose Regular upright at 16 px, enable references and turn off wrapping.
+Use Readability, Fixed-width grid, Operators, Terminal and Logs in both themes.
+Toggle Code features and compare Standard.
+The references stay upright at 400 and share the feature toggle.
+
+For two complete builds, run `uv run --locked --directory source sebmono proof .. --out .cache/review --code`.
+Inspect `source/.cache/proof.png` at its original size for 13 through 17 pixel text.
+Run `uv run --locked --directory source sebmono verify --terminal` for WezTerm file selection and actual cell advances at 11 through 14 points.
+Report client, font, point size, DPI and rounding separately from the browser estimates.
+
+Compare advances in em using each file's units per em.
+The fixed-size estimate is `floor(960 × UPM / (px × advance))`.
+The equal-height estimate is `floor(960 × sxHeight / (8.32 × advance))`.
+Check fallback and missing characters before attributing a visual difference to the design.
+
+## Refresh an intentional baseline
+
+Verify the complete release with the [build skill](../sebmono-build/SKILL.md).
+Generate the report without `--check`, extra fonts or alternate outputs into a temporary file.
+Review differences, including the version and hashes of each reference.
+Replace the saved report only for an intentional baseline change, then rerun `--check`.

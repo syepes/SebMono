@@ -1,2 +1,34 @@
-**/.sebmono/
-build/
+# Only the repository release directory is generated.
+# source/sebmono/build and source/tests/build contain code.
+/build/
+.sebmono/
+**/Compare.html
+!/Compare.html
+
+# Python, uv, package builds and test tools
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+/source/dist/
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Rust compilation, local previews, exports and proofs
+/source/crates/*/target/
+/source/.cache/
+
+# Local Fontra drafts and edit locks
+/source/studio-work/
+/source/design/.edit-lock/
+
+# Keep the vendored editor and matching source in the checkout.
+!/source/vendor/fontra/*.whl
+!/source/vendor/fontra/*.tar.gz
+
+# macOS
+.DS_Store

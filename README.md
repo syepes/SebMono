@@ -36,26 +36,10 @@ Fallback fonts handle characters outside the built-in set, including emoji and m
 3. Click **Install** and restart any app that was already open.
 4. Choose the family and a style such as **Regular**, **Regular Code** or **Bold Italic Code**.
 
-Font Book groups the primary release into five families.
-The Code suffix keeps Standard first when macOS matches styles of the same weight and slope.
-Some applications only accept a family name and can pick the wrong edition.
-
-### Migrate from the previous names
-
-Replace the previous settings and restart the app.
-Both releases use version 1.0.0, so check the active files in Font Book if you see duplicates.
-
-| Previous Standard / Code family | New family | Example Code style |
-| --- | --- | --- |
-| SebMono Ultra Dense Max / SebMono Ultra Dense Code Max | SebMono Nano | Regular Code |
-| SebMono Ultra Dense / SebMono Ultra Dense Code | SebMono Micro | Regular Code |
-| SebMono Dense / SebMono Dense Code | SebMono Slim | Regular Code |
-| SebMono Compact / SebMono Compact Code | SebMono Compact | Regular Code |
-| SebMono Comfortable / SebMono Comfortable Code | SebMono Comfortable | Regular Code |
-
-Keep the weight and italic setting when you move to the new width.
-For example, the former Ultra Dense Code Max Bold Italic becomes **SebMono Nano** with **Bold Italic Code**.
-The compatibility package and bundled CSS use `SebMono Nano Code` with weight 700 and italic for this example.
+In an app with a style picker, choose **SebMono Micro** and **Regular Code** to enable the Code edition.
+Family-only settings can select Standard even when ligatures are enabled.
+OpenType switches affect the selected face and cannot select a different style.
+If you see duplicate entries, check which files are active in Font Book.
 
 ## Zellij
 
@@ -67,24 +51,22 @@ Merge the relevant lines into existing blocks.
 ### Built-in terminal
 
 For [Zellij 0.46 or later](https://zellij.dev/news/terminal-inbox-session-previews/), start the desktop window with `zellij terminal`.
-For the following Code example install the [compatibility package](#compatibility-package).
 Zellij’s [terminal settings](https://zellij.dev/documentation/terminal-options.html) cover pane content, prompts, pane titles, tabs, status text and text-based plugin interfaces.
 
 ```kdl
 terminal {
-    font "SebMono Micro Code"
+    font "SebMono Micro"
     font_size 13
     font_weight "regular"
     cell_width 1.0
     line_height 1.0
-    ligatures true
-    font_features "calt" "liga" "clig"
+    ligatures false
     system_fonts true
 }
 ```
 
 Remove any `font_bold`, `font_italic` or `font_bold_italic` overrides pointing to another family to use SebMono's own styles.
-For the default Standard edition, use `font "SebMono Micro"`, set `ligatures false` and remove the `font_features` line.
+This example keeps operators literal.
 An unresolved family falls back to Zellij's built-in font.
 
 ### Inside another terminal
@@ -97,12 +79,11 @@ To keep that [simplified interface](https://zellij.dev/documentation/faq.html), 
 ### Web client
 
 Install the family on the computer running the browser.
-Use the compatibility package for this Code family name.
 For an existing [Zellij web client](https://zellij.dev/documentation/web-client.html), add this separate block to `config.kdl` and restart the web server for the change to take effect.
 
 ```kdl
 web_client {
-    font "SebMono Micro Code"
+    font "SebMono Micro"
     font_size 16
 }
 ```
@@ -111,39 +92,37 @@ web_client {
 
 Open your user `settings.json` with `Cmd+Option+,` on macOS or `Ctrl+Alt+,` on Linux and Windows.
 Merge these keys into your existing [Zed settings](https://zed.dev/docs/reference/all-settings), preserving other entries in `terminal` and `markdown_preview`.
-The example uses the compatibility package for Code.
 The same family applies to interface text, editor buffers, the integrated terminal, both sides of the Agent panel, Markdown prose and code, and Mermaid labels.
 
 ```json
 {
-  "ui_font_family": "SebMono Micro Code",
+  "ui_font_family": "SebMono Micro",
   "ui_font_size": 16,
-  "ui_font_features": { "calt": true, "liga": true, "clig": true },
-  "buffer_font_family": "SebMono Micro Code",
+  "ui_font_features": { "calt": false, "liga": false, "clig": false },
+  "buffer_font_family": "SebMono Micro",
   "buffer_font_size": 16,
-  "buffer_font_features": { "calt": true, "liga": true, "clig": true },
+  "buffer_font_features": { "calt": false, "liga": false, "clig": false },
   "terminal": {
-    "font_family": "SebMono Micro Code",
+    "font_family": "SebMono Micro",
     "font_size": 16,
-    "font_features": { "calt": true, "liga": true, "clig": true }
+    "font_features": { "calt": false, "liga": false, "clig": false }
   },
-  "agent_ui_font_family": "SebMono Micro Code",
+  "agent_ui_font_family": "SebMono Micro",
   "agent_ui_font_size": 16,
-  "agent_buffer_font_family": "SebMono Micro Code",
+  "agent_buffer_font_family": "SebMono Micro",
   "agent_buffer_font_size": 16,
   "markdown_preview": {
-    "font_family": "SebMono Micro Code",
-    "code_font_family": "SebMono Micro Code",
+    "font_family": "SebMono Micro",
+    "code_font_family": "SebMono Micro",
     "font_size": 16
   },
-  "mermaid_font_family": "SebMono Micro Code"
+  "mermaid_font_family": "SebMono Micro"
 }
 ```
 
 Check the project tree, tabs, command palette, a source file, a new terminal, an Agent response and a Markdown preview with inline code.
 Zed documents the OpenType feature switches for macOS and Windows.
-For Standard with the primary package, replace every `SebMono Micro Code` value with `SebMono Micro` and disable the three feature flags.
-In the macOS test, the split package let Zed load just the requested edition for each family.
+These settings use the grouped family with literal operators.
 Icons, emoji, unavailable characters and native system dialogs can use other fonts.
 See [Zed's font controls](https://zed.dev/docs/visual-customization) and [font fallbacks](https://zed.dev/docs/appearance).
 
@@ -158,40 +137,47 @@ printf '%s\n' '|0OQ 1Il rn m []{}|' '|->  &&  !=  ===  |'
 
 ## WezTerm
 
-These measurements come from a 990 × 522 device-pixel window at 144 DPI with the Code editions and default spacing, before the family names changed.
+The following measurements come from the [WezTerm check](source/sebmono/qa/terminal.py) using the release TTFs at four point sizes.
+The numbers are horizontal cell advances in pixels on the test machine.
+Display scaling and rounding can change the results.
 
-| Family | 12 pt | 13 pt | 13.5 pt | 14 pt | 15 pt |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Nano Code | 99 × 18 | 90 × 16 | 90 × 15 | 82 × 15 | 82 × 14 |
-| Micro Code | 99 × 18 | 90 × 16 | 82 × 15 | 82 × 15 | 76 × 14 |
-| Slim Code | 90 × 18 | 82 × 16 | 76 × 15 | 76 × 15 | 70 × 14 |
+| Family | 11 pt | 12 pt | 13 pt | 14 pt |
+| --- | ---: | ---: | ---: | ---: |
+| Nano | 5 | 5 | 5 | 6 |
+| Micro | 5 | 5 | 6 | 6 |
+| Slim | 5 | 6 | 6 | 7 |
+| Compact | 5 | 6 | 6 | 7 |
+| Comfortable | 6 | 6 | 7 | 7 |
 
-WezTerm rounds cell dimensions to whole pixels, so different widths can fit the same number of columns.
-At 13 pt, Micro Code gives the letters a little more width while fitting the same grid as Nano Code.
-At 13.5 pt, Nano Code keeps those 90 columns with taller letters and one fewer row.
-
-Results can vary with display scaling.
-
-With system fonts, use `SebMono Micro` for Standard and `SebMono Micro Code` for Code.
-Run `wezterm ls-fonts --text "a->b"` to check the resolved file.
-If you use `font_dirs` instead, select the exact PostScript name such as `SebMonoMicroCode-Regular` and set matching rules for bold and italic.
-Use these entries inside the existing configuration table, keeping your preferred fallbacks after SebMono.
-Merge the [tab bar settings](https://wezterm.org/config/lua/config/window_frame.html) into `window_frame` if you have one already.
-WezTerm derives [bold and italic rules](https://wezterm.org/config/lua/config/font_rules.html) from the main font unless you override them.
-Set all three feature values to zero to switch ligatures off in a Code family.
+For installed fonts, use the family name for both terminal text and the [tab bar](https://wezterm.org/config/lua/config/window_frame.html).
+Merge these entries into the existing configuration table.
 
 ```lua
-font = wezterm.font_with_fallback {
-  "SebMono Micro Code", "Fira Code", "JetBrains Mono", "DengXian",
-},
+font = wezterm.font("SebMono Micro"),
 font_size = 13,
 line_height = 1.0,
-harfbuzz_features = { "calt=1", "liga=1", "clig=1" },
 window_frame = {
-  font = wezterm.font("SebMono Micro Code"),
+  font = wezterm.font("SebMono Micro"),
   font_size = 13,
 },
 ```
+
+To select Code by exact PostScript name, point [font_dirs](https://wezterm.org/config/lua/config/font_dirs.html) at the directory containing the TTF files.
+Use these entries in place of the family-based font settings, adjusting the absolute path.
+The [font rules](https://wezterm.org/config/lua/config/font_rules.html) select each matching style.
+
+```lua
+font_dirs = { "/absolute/path/to/SebMono/build/TTF/SebMono Micro" },
+font = wezterm.font("SebMonoMicroCode-Regular"),
+font_rules = {
+  { intensity = "Bold", italic = true, font = wezterm.font("SebMonoMicroCode-BoldItalic") },
+  { intensity = "Bold", font = wezterm.font("SebMonoMicroCode-Bold") },
+  { italic = true, font = wezterm.font("SebMonoMicroCode-Italic") },
+},
+harfbuzz_features = { "calt=1", "liga=1", "clig=1" },
+```
+
+Run `wezterm ls-fonts --text "a->b && c"` and check that the resolved filename includes `MicroCode`.
 
 ## Browsers and websites
 
@@ -211,196 +197,108 @@ code, pre, kbd, samp {
 
 ## VS Code
 
-Use the compatibility package for this Code example.
 Set both the editor and [integrated terminal](https://code.visualstudio.com/docs/terminal/appearance) in user settings.
 
 ```json
 {
-  "editor.fontFamily": "'SebMono Micro Code', monospace",
-  "editor.fontLigatures": true,
-  "terminal.integrated.fontFamily": "'SebMono Micro Code', monospace",
-  "terminal.integrated.fontLigatures.enabled": true
+  "editor.fontFamily": "'SebMono Micro', monospace",
+  "editor.fontLigatures": false,
+  "terminal.integrated.fontFamily": "'SebMono Micro', monospace",
+  "terminal.integrated.fontLigatures.enabled": false
 }
 ```
 
 ## Build from source
 
-Install [uv](https://docs.astral.sh/uv/), Python and Node.js with npm.
-The release build used Python 3.14 and Node.js 26 on macOS.
-The first build needs internet access to download the locked Python and npm dependencies.
-
-From the `SebMono/` directory, run the following command to build all five families in all 16 styles.
+SebMono uses Python and Rust for the font engine and a prebuilt Fontra interface for visual editing.
+Install [uv](https://docs.astral.sh/uv/) and [stable Rust](https://rustup.rs/).
+The first build downloads the locked dependencies and compiles the local geometry module.
+Run the following command from the SebMono directory.
 
 ```sh
-uv run --locked --directory source build.py
+uv run --locked --directory source sebmono build
 ```
 
-If you are already in `SebMono/source/`, run `uv run --locked build.py` instead.
+From inside `source/`, run `uv run --locked sebmono build` for the same release.
+See the [CLI guide](source/README.md) for all eight commands.
 
-The [build script](source/build.py) reuses the installed generator and compiled drawing rules automatically.
-On an unchanged build it checks the saved file hashes and skips generation.
-It stages changed fonts and verifies both formats before updating the release.
+The [build pipeline](source/sebmono/build/pipeline.py) compiles and checks 80 styles in two formats.
+It uses the [comparison templates and reference fonts](source/comparison/) to generate the offline comparison page.
+It publishes the fonts, stylesheet, comparison page and checksums together.
+Repeat the command after editing the design.
+An unchanged run verifies the saved hashes and skips compilation.
 
 | Output | Contents |
 | --- | --- |
-| [build/TTF/](build/TTF) | 80 desktop fonts for installation |
-| [build/WOFF2/](build/WOFF2) | 80 web fonts and the [CSS stylesheet](build/WOFF2/seb-mono.css) |
-| [Compare.html](Compare.html) | Offline preview of all five families and six compiled reference fonts |
-| [build/SHA256SUMS.txt](build/SHA256SUMS.txt) | Checksums for all 160 font files |
-| [build/OFL.txt](build/OFL.txt) | Font license |
-
-Open [Compare.html](Compare.html) to inspect the result or run the [validation commands](#validation) to check the release against the saved baseline.
-
-### Build the compatibility package
-
-After building the complete release, run the following command to generate the separate desktop ZIP from its verified TTF files.
-
-```sh
-uv run --locked --directory source compatibility.py
-```
-
-The command checks the input hashes and writes the archive under `compatibility/`.
-It leaves the grouped fonts and web preview intact.
-When migrating an older checkout without a build record, use a fresh `--out` directory if the build reports untracked fonts.
-Pass the same output directory to `compatibility.py --root`.
+| [build/TTF/](build/TTF) | 80 desktop fonts grouped by width |
+| [build/WOFF2/](build/WOFF2) | 80 web fonts and [CSS](build/WOFF2/seb-mono.css) |
+| [Compare.html](Compare.html) | Offline comparison with six embedded reference fonts |
+| [build/SHA256SUMS.txt](build/SHA256SUMS.txt) | SHA-256 checksums for all 160 fonts |
+| [build/OFL.txt](build/OFL.txt) | Font license and attribution |
 
 ### Build one family
 
-Pass the family name without spaces, such as `SebMonoNano`, `SebMonoMicro`, `SebMonoSlim`, `SebMonoCompact` or `SebMonoComfortable`.
-This example requests all 16 styles of **SebMono Nano** in both formats.
+Use a separate output directory to try a design without changing the release.
+Paths passed to the CLI are relative to `source/`.
 
 ```sh
-uv run --locked --directory source build.py --family SebMonoNano
+uv run --locked --directory source sebmono build --family Nano --out .cache/nano
+uv run --locked --directory source sebmono build --family Micro --style Regular --edition Code --out .cache/one
+uv run --locked --directory source sebmono verify .cache/one --face SebMonoMicroCode-Regular
+uv run --locked --directory source sebmono inspect SebMonoMicroCode-Regular colon --root .cache/one --text '&&'
 ```
 
-The build also updates any other family affected by your edits.
-For example, changing the zero variant in one plan rebuilds that edition, while editing the shared zero drawing rebuilds all five families in an existing release.
-The first build over an existing set without a build record also rebuilds all five families to establish which source produced the files.
-The stylesheet, checksums and offline preview refresh when all five families are present in the output directory.
-To keep an experiment separate from the release, add `--out /absolute/path/to/experiment` to either build command.
-That directory receives its own `build/` folder and, for a complete set, `Compare.html`.
-Use `--jobs 2` to reduce the default of four parallel jobs.
-
-### Cache and recovery
-
-The [generator cache](source/engine_cache.py) lives in `source/.sebmono-cache/`.
-It holds dependencies, compiled scripts, the engine journal and intermediate fonts.
-You can remove that directory between builds to reclaim space.
-The next build that needs the generator recreates it.
-To bypass previous work and rebuild the entire release, run this from `SebMono/`.
-
-```sh
-uv run --locked --directory source build.py --clean
-```
-
-| What changed | What the next build does |
-| --- | --- |
-| An edition plan | Rebuilds the affected edition and keeps verified siblings. |
-| A shared drawing, macro or toolchain | Rebuilds all potentially affected families. |
-| A new calendar year with `{{currentYear}}` in the copyright | Refreshes the credits in all families while keeping the installed dependencies. |
-| An npm manifest or lockfile | Reinstalls the generator dependencies before rebuilding. |
-| A missing or damaged font | Regenerates that edition in both formats. |
-| Comparison text or a reference font | Refreshes the comparison for a complete set without rebuilding SebMono fonts. |
-
-Each output root has a separate `.sebmono/` directory for file hashes, the publication lock and recovery data.
-Leave that directory in place if a build stops unexpectedly.
-Rerun the same command to recover the previous release and resume building.
-The build reports elapsed time for each stage and the sum of worker times for export and verification.
-Worker times overlap when jobs run in parallel.
-See the [build benchmarks](source/PERFORMANCE.md) for timings, memory use and instructions for measuring a local build.
-
-## Validation
-
-The desktop and web builds each contain 80 faces with 7,730 mapped code points per face.
-The build checks pitch metadata, advances, combining marks, character coverage of the test strings, and individual cursor positions in shaped operator sequences.
-Each operator below changes glyphs in the Code editions and retains its width.
-
-```text
-->    <-    =>    <=    >=
-==    !=    ===   !==   /=
-|>    <|    <=>   <->   <>
-&&    ||    ++    --    ::
-```
-
-To check the complete release on disk and compare its regular faces with the saved baseline, run both commands from the SebMono directory.
-
-```sh
-uv run --locked --project source python -B .agents/skills/sebmono-build/scripts/verify.py .
-uv run --locked --project source python -B .agents/skills/sebmono-compare/scripts/compare.py --check
-```
-
-The verifier checks both formats, the stylesheet, the embedded page and the font checksums.
-The comparison reports metric, shaping and file differences without replacing the baseline.
-
-To test incremental builds, cache invalidation and recovery without changing the release, run the following command.
-
-```sh
-uv run --locked --directory source python -B -m unittest discover -s tests
-```
+Each build produces TTF and WOFF2 files under its own `build/` directory.
+A partial build also refreshes any previously built faces in that output directory affected by a shared change.
+Use `--clean` to recompile the selected faces and `--jobs 2` to reduce concurrency.
+See [build performance and recovery](source/docs/performance.md) for cache details.
 
 ## Develop SebMono
 
-SebMono draws each glyph from code in [source/](source/).
-Five widths share the same drawing rules, with a Standard and a Code edition at each width.
-The two editions share a cell size so switching programming ligatures on or off keeps columns aligned.
-Make changes in `source/` and regenerate the files in `build/`.
-
-### How the fonts are built
-
-1. The ten [edition plans](source/private-build-plans.toml) select the base letterforms, override individual characters and set the cell width, line height and ligatures.
-   Each plan combines four weights with upright and italic shapes to produce eight styles.
-2. The [build script](source/build.py) runs `npm ci` for the [local engine](source/engine) packages when the cache needs a fresh install.
-   The Node.js generator evaluates the PatEL drawing rules for each style, builds the OpenType layout tables and writes unhinted TrueType fonts.
-3. [finish.py](source/finish.py) groups both editions under one typographic family and uses fontTools to adjust spacing, add the contextual `&&` pair to Code editions and export TTF and WOFF2.
-   It uses HarfBuzz to check that operators preserve one cell per character and combining accents add no width.
-4. For a complete set, [assemble.py](source/assemble.py) generates the stylesheet, embeds the web fonts in the offline preview and records the font checksums.
-
-### Where to make changes
-
-| What to change | Editable source |
-| --- | --- |
-| Credits and description | Set the shared `naming` fields in [parameters.toml](source/engine/params/parameters.toml) for all five families. |
-| Letterforms in one family | Choose an existing [variant](source/engine/params/variants.toml) in the plan's `variants.design` section and check `variants.italic` for overrides. |
-| Curves, counters and marks | [PatEL glyph sources](source/engine/packages/font-glyphs/src), including [zero](source/engine/packages/font-glyphs/src/number/0.ptl) and [lowercase i and l](source/engine/packages/font-glyphs/src/letter/latin/lower-il.ptl) |
-| Cell width and line height | Update `widths.Normal.shape` and `metricOverride.leading` in both editions and the matching `SIZES` entry in [finish.py](source/finish.py). |
-| Programming ligatures | Start with the Code plan's `ligations` section, then check the [ligature sets](source/engine/params/ligation-set.toml), [shaping rules](source/engine/packages/font-otl/src) and `OPERATORS` tests in `finish.py`. |
-| Comparison text and controls | [HTML template](source/specimen/template.html), [measured grid](source/specimen/grid.html) and [assembler](source/assemble.py) |
-
-### Try a slashed zero in one family
-
-In [private-build-plans.toml](source/private-build-plans.toml), find `[buildPlans.SebMonoNanoCode.variants.design]`.
-Change only `zero = "dotted"` to `zero = "slashed"` in that section.
-Leave the other settings in place so the zero is the only design change.
-
-From `SebMono/`, build the edited family in a temporary directory and print its measurements.
+### Design Studio
 
 ```sh
-trial=$(mktemp -d)
-uv run --locked --directory source build.py --family SebMonoNano --out "$trial"
-uv run --locked --project source python -B .agents/skills/sebmono-compare/scripts/compare.py --root "$trial"
-echo "$trial/build/TTF/SebMono Nano"
+uv run --locked --directory source sebmono studio
 ```
 
-Preview the `SebMonoNanoCode-Regular.ttf` and `SebMonoNanoCode-BoldItalic.ttf` files in the printed folder alongside the [current release](build/TTF/SebMono%20Nano).
-Compare `0OQ 00 OO 10:00` at 12, 14 and 16 px.
-Look for a clear distinction between zero and capital O, especially where the slash meets the heavier italic strokes.
-In the report, confirm that the cell width is still 416 units (0.416 em).
-The trial keeps the existing release files intact, but the edit remains in the source until you restore `zero = "dotted"`.
+Open [Design Studio](http://127.0.0.1:8790/studio) while the local server is running.
+Select a face, enter a character, and choose **Show**.
+Adjust a point in Fontra or use the sliders.
+Choose a scope and **Preview draft** to see how the change adapts across widths.
+The working UFO stays local in `source/studio-work/`.
+**Save to design** stores the edit in `source/design/edits.json`.
+Rebuild and reload Studio to view the compiled text samples.
 
-### Prepare the next release
+### Source guide
 
-1. Apply the design to the intended families and check both editions at the narrowest width if you changed a shared drawing.
-2. For a version change, update `version` in [pyproject.toml](source/pyproject.toml) and every plan's `namingOverride.version`, then run `uv lock --directory source`.
-3. [Build all families](#build-from-source), refresh the [compatibility package](#build-the-compatibility-package), open [Compare.html](Compare.html) and run the [validation commands](#validation).
-   Review the differences before [refreshing the baseline](.agents/skills/sebmono-compare/SKILL.md#measure).
-   A version or outline change can alter file hashes even when spacing stays the same.
+The [source map](source/README.md#source-map) separates the [glyph engine](source/sebmono/engine/), [Design Studio](source/sebmono/studio/), [build pipeline](source/sebmono/build/) and [quality checks](source/sebmono/qa/).
+The [architecture guide](source/docs/architecture.md) follows an edit from a Studio draft through the Rust geometry code to the published fonts.
+The [root ignore rules](.gitignore) exclude `build/`, `source/.cache/`, local Studio drafts and Rust compiler output.
+Keep [design sources](source/design/), saved edits and the Python and Rust lockfiles in version control.
 
-The build uses [uv.lock](source/uv.lock) and [package-lock.json](source/engine/package-lock.json).
-To update Python dependencies, run [`uv lock --upgrade`](https://docs.astral.sh/uv/concepts/projects/sync/) in `source/`, then rebuild and check the comparison.
+The [development guide](source/docs/development.md) explains the quadratic masters, visual editing, component dependencies, layout tables, UFO export and compiler checks.
+Use [parameters.json](source/design/parameters.json) for design adjustments and [naming.toml](source/design/naming.toml) for credits and descriptions.
+The release version comes from [pyproject.toml](source/pyproject.toml).
 
-Project skills cover [inspection](.agents/skills/sebmono-inspect/SKILL.md), [building](.agents/skills/sebmono-build/SKILL.md), [design changes](.agents/skills/sebmono-enhance/SKILL.md) and [comparison](.agents/skills/sebmono-compare/SKILL.md).
+The project includes skills for [inspection](.agents/skills/sebmono-inspect/SKILL.md), [building](.agents/skills/sebmono-build/SKILL.md), [design changes](.agents/skills/sebmono-enhance/SKILL.md) and [comparison](.agents/skills/sebmono-compare/SKILL.md).
+
+## Validation
+
+From the SebMono directory, run the following checks after a complete build.
+
+```sh
+uv run --locked --directory source python -m unittest discover -s tests
+cargo test --locked --manifest-path source/crates/geometry/Cargo.toml
+uv run --locked --directory source sebmono verify
+uv run --locked --directory source sebmono compare --check
+```
+
+The verifier checks names, weights, spacing, Unicode coverage, ligature behavior and release files.
+The comparison checks the saved [baseline](.agents/skills/sebmono-compare/references/baseline.md).
+With WezTerm installed, run `uv run --locked --directory source sebmono verify --terminal` to check font selection and cell advances at 11 through 14 points.
+For Core Text and small-size proofs, see [platform checks](source/docs/development.md#verify-the-build).
 
 ## License
 
-SebMono uses the SIL Open Font License 1.1.
-See [build/OFL.txt](build/OFL.txt) for the copyright and license terms.
+SebMono uses the [SIL Open Font License 1.1](source/design/OFL.txt).
+The bundled editor includes its [GPLv3 license](source/vendor/fontra/FONTRA-LICENSE.txt) and corresponding source in [vendor](source/vendor/fontra/).

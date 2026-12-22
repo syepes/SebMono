@@ -1,0 +1,8 @@
+{
+  "shared": {"scaleX": 1, "scaleY": 1, "shear": 0, "dx": 0, "dy": 0},
+  "families": {
+    "Nano": {"dotGain": 0.05},
+    "Micro": {"dotGain": 0.035}
+  },
+  "glyphs": {}
+}

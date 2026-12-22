@@ -1,57 +1,41 @@
 ---
 name: sebmono-inspect
-description: Explain or diagnose SebMono's design, glyph sources, coverage, metrics, and shaping. Use for questions about what a font contains, why it renders a certain way, or where a change belongs.
+description: Trace a SebMono character, component, name, metric or shaping result to its Python and Rust design sources. Use for read-only inspection and diagnosing differences between the model, compiled files and application rendering.
 ---
 
 # Inspect SebMono
 
-Work from the directory containing `source/`, `build/TTF/` and `Compare.html`.
-Use the actual face and version the user names.
-Separate the intended recipe, the built file and what the app renders.
+Identify the width, edition, style, text and rendering application.
+For display bugs, first reproduce the user's sample with the same zoom, DPI and feature settings.
+Keep observations about the source, compiled font and selected application face separate.
 
-## Trace the source
+## Trace a glyph
 
-| Question | Where to look |
-| --- | --- |
-| Which face? | `source/private-build-plans.toml` maps a plan such as `SebMonoMicroCode` to the Code edition of the menu family `SebMono Micro`. |
-| Which letterform? | Read `variants.design` and the matching slope overrides after the inherited `ss15` defaults. Resolve selectors in `source/engine/params/variants.toml` and drawing code in `source/engine/packages/font-glyphs/src/`. |
-| Which spacing? | `widths.Normal.shape` sets the cell. `metricOverride.leading` sets the built-in line height. `source/finish.py` checks both against `SIZES`. |
-| Which substitutions? | Standard uses `fixed` and `noLigation`. Code uses `fontconfig-mono` with `default-calt` and explicit overrides. Trace them through `params/ligation-set.toml` and `packages/font-otl/src/gsub-ligation.ptl` inside the engine. |
-| What changes after generation? | `normalize_spacing` removes internal overlays from Unicode mappings and creates spacing copies for U+055F and U+1CEB3. `add_ampersand_pair` adds the two optical variants for `&&` only to Code. |
-
-Both editions of `SebMono Nano` use a 416-unit cell.
-Use `noLigation` to identify each edition.
-Check name IDs 16 and 17 for the grouped menu family and style, and name ID 6 for the exact PostScript name.
-
-## Inspect a real face
-
-Use uv with [the locked dependencies](../../../source/uv.lock).
-Adapt this probe to the reported character or sequence.
+Run the [read-only probe](../../../source/sebmono/qa/inspect.py) from the SebMono root.
+Use the exact PostScript name followed by a character or production glyph name.
 
 ```sh
-uv run --locked --project source python -B - <<'PY'
-from pathlib import Path
-import uharfbuzz as hb
-from fontTools.ttLib import TTFont
-from source.finish import shape
-
-path = Path("build/TTF/SebMono Micro/SebMonoMicroCode-Regular.ttf")
-with TTFont(path) as font:
-    names, h = font["name"], font["hhea"]
-    print(names.getBestFullName(), names.getDebugName(5), font["head"].unitsPerEm)
-    print("line", h.ascent - h.descent + h.lineGap)
-    for ch in " 0O1Il&\u0301":
-        glyph = font.getBestCmap().get(ord(ch))
-        print(f"U+{ord(ch):04X}", glyph, font["hmtx"][glyph] if glyph else "unmapped")
-face = hb.Font(hb.Face(path.read_bytes()))
-for enabled in (False, True):
-    print(enabled, shape(face, "&&", enabled))
-PY
+uv run --locked --directory source sebmono inspect SebMonoMicroCode-Regular colon --text '&&'
+uv run --locked --directory source sebmono inspect SebMonoNano-Italic 0
 ```
 
-The horizontal metrics pair is advance and left side bearing.
-The shaping triples are glyph ID, cluster and horizontal advance.
-If a glyph is absent, identify fallback before attributing its appearance to SebMono.
-For a rendering report, reproduce it first in the named app at the same size, DPI, zoom, style and feature settings.
-Use [the specimen](../../../Compare.html) to isolate family and feature changes.
-Report measurements separately from visual observations.
+The probe reports master frame, weight branches, components, effective parameters and saved edit count.
+If the TTF exists, it also reads its family, style, version, advance and left side bearing.
+Use `--root .cache/review` for another build.
+The optional `--text` requires a TTF and returns HarfBuzz triples of glyph ID, cluster and horizontal advance with features off and on.
+
+## Source map
+
+| Question | Inspect |
+| --- | --- |
+| Which desktop style was selected? | Check name IDs 16, 17 and 6 against the family, style and PostScript name from [metadata.py](../../../source/sebmono/engine/metadata.py). |
+| Why does a glyph have this shape? | Follow [model.py](../../../source/sebmono/engine/model.py) through the frame's [master branches](../../../source/design/masters/), shared parameters, family and glyph overrides, Rust transforms and saved edits. |
+| Is the glyph a component? | Trace its component names and six-value transforms, then inspect each base glyph with the probe. |
+| Is the character mapped? | Compare [unicode.json](../../../source/design/unicode.json) and the face's [inventory](../../../source/design/inventory/) with the compiled cmap. Internal forms can be unencoded. |
+| Why do operators join? | Check the edition's [layout tables](../../../source/design/layout/), [code.fea](../../../source/design/code.fea) and the feature state in the client. |
+| Why does spacing differ? | Check the width and leading in `metadata.SIZES`, hmtx advances, combining marks, font fallback and cell rounding. |
+
+Standard should keep operators literal.
+Code can substitute glyphs while preserving one cell and one cluster per input character for the tested operators.
+For terminal checks, run `uv run --locked --directory source sebmono verify --terminal` with WezTerm available.
+For a cross-family visual comparison, use [the offline specimen](../../../Compare.html).
