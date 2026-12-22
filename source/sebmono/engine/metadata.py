@@ -3,7 +3,7 @@
 import os
 import tomllib
 
-from sebmono.engine.version import font_version
+from sebmono.engine.version import font_revision, font_version
 from sebmono.paths import DESIGN
 
 VERSION = font_version(os.environ.get("SEBMONO_RELEASE_TAG"))
@@ -35,8 +35,7 @@ CREDITS = {
     13: "license",
     14: "license_url",
 }
-major, minor, patch = map(int, VERSION.split("."))
-REVISION = major + (minor * 100 + patch) / 10000
+REVISION = font_revision(VERSION)
 
 
 def family_pairs():

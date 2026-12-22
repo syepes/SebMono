@@ -3,4 +3,11 @@ Victor Mono © 2024 Rune Bjørnerås.
 IBM Plex Mono © 2017 IBM Corp. with Reserved Font Name "Plex".
 OpenMono © 2015-2026 Renzhi Li, © 2025 Ahmed Hatem, © 2026 Anomaly.
 Intel One Mono © 2023-2026 The Intel One Mono Project Authors (https://github.com/intel/intel-one-mono).
+Static Regular samples with individual license notices below
+Atkinson Hyperlegible Mono - https://github.com/googlefonts/atkinson-hyperlegible-next-mono/tree/154d50362016cc3e873eb21d242cd0772384c8f9/fonts/webfonts
+Cascadia Code - https://github.com/microsoft/cascadia-code/releases/tag/v2407.24
+Fira Code - https://github.com/tonsky/FiraCode/releases/tag/6.2
+JetBrains Mono - https://github.com/JetBrains/JetBrainsMono/tree/v2.304/fonts/webfonts
+Monaspace Neon - https://github.com/githubnext/monaspace/tree/v1.400/fonts/Web%20Fonts
+
 Iosevka and SebMono

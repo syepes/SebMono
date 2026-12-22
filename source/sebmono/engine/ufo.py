@@ -4,6 +4,7 @@ import plistlib
 
 from fontTools.designspaceLib import DesignSpaceDocument
 
+from sebmono.engine.features import feature_source
 from sebmono.engine.metadata import CAP_HEIGHT, NAMING, X_HEIGHT
 from sebmono.engine.model import CMAP
 
@@ -53,7 +54,7 @@ def glif(name, glyph):
     return "".join(parts)
 
 
-def export(model, directory):
+def export(model, directory, *, include_features=True):
     face = model.face
     ufo = directory / (face.stem + ".ufo")
     glyphs = ufo / "glyphs"
@@ -83,6 +84,10 @@ def export(model, directory):
             italicAngle=model.meta["angle"],
         ),
     )
+    if include_features:
+        (ufo / "features.fea").write_text(
+            feature_source(face.code, {cp: n for n, cp in CMAP.items()})
+        )
     contents = {}
     for i, name in enumerate(model.order):
         contents[name] = f"g{i}.glif"

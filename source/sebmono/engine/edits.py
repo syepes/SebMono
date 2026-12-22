@@ -12,6 +12,7 @@ from fontTools.pens.pointPen import PointToSegmentPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ufoLib.glifLib import readGlyphFromString
 
+from sebmono.engine.optical import inset
 from sebmono.engine.model import EDITS, FACES, Model, digest, read_edits
 from sebmono.engine.ufo import ATTRS, DEFAULT, glif
 from sebmono.locking import locked
@@ -94,6 +95,28 @@ def propose_delta(glyph, draft, controls):
         raise ValueError("Transform outside design limits")
     composite = isinstance(shape, list)
     points = geo.transform(coords, matrix, composite)
+    stroke = float(controls.get("stroke", 0))
+    if stroke:
+        if composite or not -16 <= stroke <= 16:
+            raise ValueError("Adjust stroke on a simple glyph within ±16 units")
+        start = 0
+        adjusted = []
+        for i, flag in enumerate(shape):
+            if flag.isupper():
+                ring = list(
+                    zip(
+                        points[start : 2 * i + 2 : 2], points[start + 1 : 2 * i + 2 : 2]
+                    )
+                )
+                # Use the same short-edge protection for growing and thinning.
+                offsets = inset(ring, abs(stroke) / 2)
+                for pt, inset_pt in zip(ring, offsets, strict=True):
+                    adjusted.extend(
+                        round(a + (b - a) * (-1 if stroke > 0 else 1))
+                        for a, b in zip(pt, inset_pt)
+                    )
+                start = 2 * i + 2
+        points = adjusted
     delta = [a - b for a, b in zip(points, base, strict=True)]
     if composite and any(v for i, v in enumerate(delta) if i % 6 < 4):
         raise ValueError("Component scale and rotation must stay fixed")
@@ -201,6 +224,10 @@ def revision(face):
         [
             digest(read_edits()),
             (DESIGN / "parameters.json").read_text(),
+            (DESIGN / "features.json").read_text(),
+            (DESIGN / "operators.json").read_text(),
+            (DESIGN / "code.fea").read_text(),
+            Path(__file__).with_name("extensions.py").read_text(),
             *(
                 os.stat(DESIGN / section / (face.frame + ".json.gz")).st_mtime_ns
                 for section in ("masters", "inventory")

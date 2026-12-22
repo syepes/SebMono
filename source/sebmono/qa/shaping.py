@@ -1,6 +1,9 @@
 """Check cell metrics and OpenType shaping in either output format."""
 
+import json
 from io import BytesIO
+from sebmono.engine.extensions import FEATURES, SYMBOLS
+from sebmono.paths import DESIGN
 
 import uharfbuzz as hb
 import unicodedata2 as unicodedata
@@ -11,11 +14,11 @@ from sebmono.engine.metadata import CAP_HEIGHT, X_HEIGHT, require, style_label
 OPERATORS = "-> <- => <= >= == != === !== /= |> <| <=> <-> <> && || ++ -- ::".split()
 
 
-def shape(font, text, enabled):
+def shape(font, text, enabled, **options):
     buf = hb.Buffer()
     buf.add_str(text)
     buf.guess_segment_properties()
-    hb.shape(font, buf, {"calt": enabled, "liga": enabled, "clig": enabled})
+    hb.shape(font, buf, {"calt": enabled, "liga": enabled, "clig": enabled, **options})
     return [
         (g.codepoint, g.cluster, p.x_advance)
         for g, p in zip(buf.glyph_infos, buf.glyph_positions)
@@ -92,4 +95,49 @@ def check(path, family, width, leading, code):
         sum(s[2] for s in shape(face, "e\u0301", True)) == width,
         f"Accent positioning in {path}",
     )
+    check_features(font, face, path, width, code)
     return len(cmap)
+
+
+def check_features(font, face, path, width, code):
+    tags = {r.FeatureTag for r in font["GSUB"].table.FeatureList.FeatureRecord}
+    require(
+        {"zero", "onum", "lnum", "frac"} <= tags, f"{path}: missing number features"
+    )
+
+    def probe(text, **options):
+        run = shape(face, text, False, **options)
+        require(
+            len(run) == len(text)
+            and all(g and c == i and w == width for i, (g, c, w) in enumerate(run)),
+            f"{path}: alignment {text!r} {options}",
+        )
+        return [font.getGlyphName(g) for g, _, _ in run]
+
+    probe("".join(map(chr, SYMBOLS.values())))
+    for tag, (char, _) in FEATURES["variants"].items():
+        require(probe(char, **{tag: 1}) == ["alt." + tag], f"{path}: {tag}")
+    for tag, (_, sample) in FEATURES["sets"].items():
+        for text in sample.split():
+            require(
+                probe(text, **{tag: 1}) != probe(text), f"{path}: inactive {tag} {text}"
+            )
+    groups = FEATURES["operators"]
+    require(
+        tags.intersection(groups) == (set(groups) if code else set()),
+        f"{path}: operator groups",
+    )
+    if code:
+        operators = json.loads((DESIGN / "operators.json").read_text())
+        for tag, (_, tokens) in groups.items():
+            for token in tokens.split():
+                expected = operators[token].split()
+                require(
+                    probe(token, **dict.fromkeys(groups, 1)) == expected,
+                    f"{path}: combined operator groups {token}",
+                )
+                require(probe(token, **{tag: 1}) == expected, f"{path}: {tag} {token}")
+                require(
+                    shape(face, token, True, **{tag: 1}) == shape(face, token, True),
+                    f"{path}: overlapping {tag} {token}",
+                )

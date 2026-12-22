@@ -178,13 +178,44 @@ iframe {
 }
 #proofs {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   margin-top: 10px;
   text-align: center;
   min-height: 104px;
 }
+#proofs div {
+  display: grid;
+  grid-template-columns: minmax(100px, 20%) 95px 1fr;
+  align-items: center;
+  text-align: left;
+  font-size: 13px;
+}
+#proofs strong {
+  font-size: 15px;
+}
+#experiments {
+  min-width: 0;
+}
+#proofs .conflict {
+  color: #ae3d1c;
+  background: #ffede7;
+}
+#lines svg {
+  vertical-align: middle;
+  overflow: visible;
+}
+#lines div:nth-child(even) {
+  margin-bottom: 8px;
+  color: #8ce4b5;
+}
+#lines.light div:nth-child(even) {
+  color: var(--green);
+}
+#lines span {
+  min-width: 145px;
+}
 #proofs div + div {
-  border-left: 1px solid var(--line);
+  border-top: 1px solid var(--line);
 }
 #proofs svg {
   display: block;

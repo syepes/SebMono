@@ -9,6 +9,10 @@ Identify the glyph, family, weight, slope and edition.
 For a defect, reproduce it at the reported rendering size and preserve a short before sample.
 Inspect the base and any dependent composites before choosing an edit scope.
 
+Use [feature definitions](../../../source/design/features.json) and [procedural outlines](../../../source/sebmono/engine/extensions.py) for opt-in forms.
+Check live text, side bearings, ink area and conflicts in Studio before saving.
+Use the [quality checks](../../../docs/quality.md) to verify alignment and terminal symbols.
+
 ## Visual refinements
 
 Run `uv run --locked --directory source sebmono studio` from the SebMono root and open [Design Studio](http://127.0.0.1:8790/studio).
@@ -19,7 +23,7 @@ Adjust existing quadratic points or component offsets in Fontra, or use the tran
 Choose one face, its Standard and Code pair, the family, or all families.
 These scopes target up to 1, 2, 16 or 80 faces.
 After Fontra saves its draft, choose **Preview draft** and inspect the target count, conflicts and five width previews.
-The sample strip reflects the last compiled release.
+Live text draws current and proposed outlines using shaping from the last build.
 Check the active glyph field before selecting **Save to design**.
 Review the resulting `source/design/edits.json` change.
 **Undo last saved change** removes the most recent saved entry across its full scope.

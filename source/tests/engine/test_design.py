@@ -22,8 +22,8 @@ class ModelTests(unittest.TestCase):
 
     def test_inventory(self):
         self.assertEqual(len(FACES), 80)
-        self.assertEqual(len(CMAP), 7730)
-        self.assertEqual(len(self.model.order), 9122)
+        self.assertEqual(len(CMAP), 7746)
+        self.assertEqual(len(self.model.order), 9162)
         self.assertTrue(set(CMAP).issubset(self.model.order))
         for name in self.model.order:
             width, pattern, coords = self.model.glyph(name)

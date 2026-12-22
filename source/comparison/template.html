@@ -3,65 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>SebMono @VERSION@ · Font comparison</title>
 <style>
 @FACES@
-:root{color-scheme:light;--bg:#f7f7f2;--ink:#172820;--muted:#516357;--border:#cbd3ca;--paper:#fff;--green:#006846;--pale:#e0eee4;--accent:#b84b22;--blue:#245aa0;--purple:#764899}
-:root.dark{color-scheme:dark;--bg:#121916;--ink:#e7efe8;--muted:#a9bcb0;--border:#35483d;--paper:#1b2620;--green:#8ce4b5;--pale:#253d30;--accent:#f8ad80;--blue:#9cc8ff;--purple:#d3aff7}
-*{box-sizing:border-box}
-body{margin:0 auto;width:min(1200px,93%);background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
-header,.toolbar,.meta,.controls,.group,.switches{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header,.meta,.toolbar{justify-content:space-between}
-header{padding:32px 0 24px}
-h1{font:600 clamp(42px,5vw,68px)/1.04 "SebMono Compact",monospace;letter-spacing:-.055em;margin:0}
-h1 span{color:var(--green)}
-h2{font-weight:600;letter-spacing:-.03em;font-size:23px;margin:26px 0 4px}
-h3{font-size:16px;letter-spacing:-.015em;margin:0}
-p{margin:4px 0 12px;color:var(--muted)}
-select,button,textarea{font:inherit;color:var(--ink);border:1px solid var(--border);background:var(--paper);border-radius:7px;padding:7px 10px}
-button,select,input{cursor:pointer;accent-color:var(--green)}
-input[type=range]{width:100px;margin:0}
-input[type=checkbox]{width:16px;height:16px;margin:0}
-button:hover,select:hover{border-color:var(--green)}
-label,summary{font-size:14px;font-weight:500;cursor:pointer}
-label{display:flex;align-items:center;gap:7px}
-:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-.controls{column-gap:20px;row-gap:12px;padding:14px 0;border-block:1px solid var(--border)}
-.toolbar{padding:12px 0}
-output,.figures,.note,footer{font:400 14px/1.4 "SebMono Comfortable",monospace;color:var(--muted)}
-output{min-width:42px}
-.group{gap:7px}
-.switches{gap:16px}
-.sheet{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--paper)}
-#grid{margin:0 0 15px;color:var(--green)}
-#grid summary{width:fit-content}
-#grid table{border-collapse:collapse;font-variant-numeric:tabular-nums;color:var(--ink);width:100%;margin:12px 0}
-#grid th,#grid td{text-align:right;border-bottom:1px solid var(--border);padding:6px 10px}
-#grid th:first-child,#grid td:first-child{text-align:left;padding-left:0}
-#grid p{font-size:14px}
-@media(max-width:680px){#grid table{font-size:13px}#grid th,#grid td{padding:5px 3px}}
-.row{padding:16px 21px 17px}
-.row+.row{border-top:1px solid var(--border)}
-.meta{gap:5px 12px;margin-bottom:9px;color:var(--green)}
-.figures b{font-weight:600;color:var(--green)}
-pre{margin:0;white-space:pre;overflow:auto;tab-size:4;font-synthesis:none;font-kerning:none;padding:2px 0;scrollbar-width:thin}
-.wrap pre{white-space:pre-wrap;overflow-wrap:anywhere}
-.kw{color:var(--purple)}.str{color:var(--green)}.num{color:var(--accent)}.op{color:var(--blue)}.cm{color:var(--muted)}
-textarea{width:100%;margin-bottom:14px;font:16px/1.4 "SebMono Compact",monospace;resize:vertical}
-[hidden]{display:none!important}
-#primary .row:first-child{box-shadow:inset 4px 0 0 var(--green)}
-footer{margin:26px 0 40px}
-footer pre{white-space:pre-wrap;font:13px/1.5 "SebMono Comfortable",monospace}
-#problem{color:var(--accent)}
-@media(max-width:680px){header{padding:20px 0 14px}.row{padding:13px 14px}.controls{gap:11px 15px}.figures{font-size:13px}.toolbar{align-items:flex-start}.switches{gap:12px}h3{font-size:15px}.meta{margin-bottom:6px}select,button{padding:6px 7px}.note{font-size:13px}input[type=range]{width:85px}}
+@CSS@
 </style>
 </head>
 <body>
 <header>
-<h1>SebMono<span>_</span></h1>
-<div class="group"><button id="theme" type="button">Dark mode</button><button type="button" id="reset">Reset</button></div>
+<div><h1>SebMono<span>_</span></h1><a href="https://github.com/syepes/SebMono/releases/latest">Download latest release ↗</a> · v@VERSION@</div>
+<div class="group"><button id="share">Copy settings link</button><button id="theme" type="button">Dark mode</button><button type="button" id="reset">Reset</button></div>
 </header>
-<div class="controls">
+<div class="controls" id="settings">
 <label>Size <input id="size" type="range" min="10" max="28" value="16"><output for="size" id="sizeOut">16 px</output></label>
 <label>Weight <select id="weight"><option value="400">Regular</option><option value="500">Medium</option><option value="600">SemiBold</option><option value="700">Bold</option></select></label>
 <label>Line height <select id="height"><option value="normal">Font default</option><option>1.10</option><option>1.20</option><option>1.30</option><option>1.40</option><option>1.50</option><option>1.60</option></select></label>
@@ -70,9 +24,40 @@ footer pre{white-space:pre-wrap;font:13px/1.5 "SebMono Comfortable",monospace}
 </div>
 <div class="toolbar">
 <label>Sample <select id="sample"></select></label>
-<div class="switches"><label><input type="checkbox" id="wrap" checked>Wrap lines</label><label><input type="checkbox" id="refs" checked>Reference fonts</label></div>
+<div class="switches"><label><input id="equal" type="checkbox">Equal x-height</label><label><input type="checkbox" id="wrap">Wrap lines</label><label><input type="checkbox" id="refs" checked>Reference fonts</label></div>
 </div>
 <textarea id="custom" aria-label="Custom text" rows="4" spellcheck="false" hidden></textarea>
+<div id="tools" class="group" aria-label="Comparison tools">
+<button data-panel="pick">Fonts</button><button data-panel="features">Typography</button>
+<button data-panel="operators">Ligatures</button><button data-panel="terminal">Terminal</button>
+<button data-panel="inspect">Characters</button><button data-panel="config">App settings</button>
+<span id="status" role="status"></span>
+</div>
+<section class="panel" id="pick" hidden>
+<div class="group"><button id="all">Select all</button><button id="none">Clear</button><span>Choose fonts to compare in one vertical list.</span></div>
+<div class="choices" id="picks"></div></section>
+<section class="panel" id="features" hidden>
+<div class="group"><label>Preset <select id="preset"><option value="">Default</option></select></label><button data-sample="Character variants">Show character sample</button></div>
+<div id="tags" class="choices"></div></section>
+<section class="panel" id="operators" hidden>
+<p>Choose a group to switch to Code and turn off automatic ligatures. Select an example to try it in every row.</p>
+<div id="groups" class="choices"></div></section>
+<section class="panel" id="terminal" hidden>
+<div class="switches">
+<label>Viewport <select id="viewport"><option value="0">Available width</option><option>640</option><option>960</option><option>1280</option><option>1920</option></select></label>
+<label>Column guide <select id="guide"><option value="0">Off</option><option>80</option><option>100</option><option>120</option><option>160</option></select></label>
+<label>DPI <select id="dpi"><option>96</option><option>120</option><option>144</option><option>192</option></select></label>
+<label><input id="cells" type="checkbox">Cell grid</label><button data-sample="Prompt and progress">Show prompt</button>
+</div><p>Grid estimates use the selected width in CSS pixels. DPI converts the measured cell to device pixels. Scroll any unwrapped row to move the others.</p>
+</section>
+<section class="panel" id="inspect" hidden>
+<div class="group"><label>Character <input id="glyph" value="0" maxlength="10" placeholder="a or U+0061"></label><button id="probe">Show sample</button>
+<button data-sample="European languages">Languages</button><button data-sample="Science and arrows">Symbols</button></div>
+<div class="group" id="browse"><label>Browse <select id="range"></select></label>
+<div class="group" id="characters"></div></div><p id="info"></p><div id="coverage"></div></section>
+<section class="panel" id="config" hidden>
+<div class="group"><label>App <select id="app"></select></label><label>Family <select id="family"></select></label><button id="copy">Copy configuration</button></div>
+<p id="hint"></p><pre id="snippet" tabindex="0"></pre></section>
 <div id="problem" role="alert" hidden></div>
 <details id="grid">
 <summary>WezTerm measurements at 12 to 15 pt</summary>
@@ -82,149 +67,13 @@ footer pre{white-space:pre-wrap;font:13px/1.5 "SebMono Comfortable",monospace}
 <section class="sheet" id="primary" aria-label="SebMono widths"></section>
 <div id="reference">
 <h2>Reference fonts</h2>
-<p>Regular, upright at the selected size, from narrowest to widest. Column counts use the visible width of each sample.</p>
+<p>Regular upright, ordered by cell width in em. Missing characters may use a fallback font.</p>
 <section class="sheet" id="others" aria-label="Reference fonts"></section>
 </div>
 </main>
 <footer><details><summary>Font credits and license</summary><pre>@LICENSE@</pre></details></footer>
 <script>
-const samples = {
-  'Elixir': [
-    'def active_ids(events, limit \\\\ 100) do',
-    '  events |> Enum.filter(&(&1.active && &1.id != nil)) |> Enum.take(limit) |> Enum.map(& &1.id)',
-    'end',
-    '# 0OQ  1Il|  rn/m  5S  8B  []{}()  ~/src/logs/worker_01.ex'
-  ],
-  'Operators': [
-    '->   <-   =>   <=   >=   ==   !=   ===   !==   /=',
-    '|>   <|   <=>  <->  <>   &&   ||   ++    --    ::',
-    'if (age >= 18 && status !== "pending") return ids.map(x => x + 1)',
-    'result = events |> Enum.map(& &1.name) |> Enum.join(", ")'
-  ],
-  'Terminal': [
-    '$ kubectl get pods -n production -o wide',
-    'NAME                    READY   STATUS    RESTARTS    IP             NODE',
-    'api-frontend-07f1       2/2     Running   0           10.11.0.81     node-07',
-    'queue-worker-0110       1/1     Running   1           10.11.0.18     node-11'
-  ],
-  'Logs': [
-    '09:41:06.128  INFO   GET /api/v2/health   status=200  latency=12ms   trace=0O1lI7',
-    '09:41:07.533  WARN   retry=2  delay=125ms  upstream=cache-01.internal:6379',
-    '09:41:08.001  ERROR  ** (ArgumentError) invalid event_id in request',
-    '                     (demo 1.0.0) lib/events/parse.ex:108: Events.parse/1'
-  ],
-  'SQL': ['SELECT service_id, count(*) AS total, max(duration_ms) AS peak', 'FROM request_logs', "WHERE status >= 500 AND region = 'eu-west-1'",'GROUP BY service_id ORDER BY total DESC LIMIT 20;'],
-  'JSON': ['{', '  "id": "0O1Il-8B5S", "enabled": true,', '  "hosts": ["edge01.local", "edge02.local"], "timeout_ms": 1500', '}'],
-  'YAML': ['apiVersion: apps/v1', 'kind: Deployment', 'metadata:', '  name: queue-worker-01', '  labels: { region: eu-west-1, tier: internal }'],
-  'Prose': [
-    'Hello,',
-    '',
-    'Let’s review observability across services and components. We’ll look at the new dashboard, compare alerts and check how each team receives notifications.',
-    '',
-    'Meeting notes',
-    '• Compare response times across regions.',
-    '• Review API errors and retry limits.',
-    '• Confirm the next release date.'
-  ],
-  'Readability': ['O0Q  1Il|!  8B  5S  2Z  6G  9g  rn m  cl d  vv w  () [] {}  .,:;', 'ÀÉÎÖÜ  Çàèëñ  français  São Paulo  Ångström  Œuvre  déjà vu  10⁻³', '┌──────────────┬──────────────┐', '│ qypgj_ÁÉïçñ  │ 01:23:45.678 │','└──────────────┴──────────────┘'],
-  'Fixed-width grid': ['|iiiiiiiiiiiiiiiiiiii|     |00000000000000000000|','|WWWWWWWWWWWWWWWWWWWW|     |....................|','|####################|     |                    |','|->->->->->->->->->->|     |&&&&&&&&&&&&&&&&&&&&|'],
-  'Your text': []
-};
-const $ = id => document.getElementById(id);
-for (const name in samples) $('sample').add(new Option(name,name));
-$('custom').value = samples.Elixir.join('\n');
-const widths = @FAMILIES@;
-const families = [...widths, ...@REFERENCES@];
-const rows = families.map((name,index) => {
-  const box = document.createElement('article');
-  box.className='row';
-  box.innerHTML='<div class="meta"><h3></h3><span class="figures"></span></div><pre tabindex="0"></pre>';
-  const reference=index>=widths.length;
-  $(reference?'others':'primary').append(box);
-  return {box, name, reference, pre:box.querySelector('pre')};
-});
-function highlight(pre, text) {
-  pre.replaceChildren();
-  if (!['Elixir','Operators','JSON','SQL'].includes($('sample').value)) {
-    pre.textContent=text;
-    return;
-  }
-  const tokens=/(#[^\n]*|"[^"\n]*"|'[^'\n]*'|\b(?:def|do|end|if|return|nil|true|SELECT|AS|FROM|WHERE|AND|GROUP BY|ORDER BY|DESC|LIMIT)\b|\b\d+\b|[<>!=&+|:\/\-]{2,})/g;
-  for (const [i,part] of text.split(tokens).entries()) {
-    if (i%2===0) {pre.append(part);continue}
-    const span=document.createElement('span');
-    span.className=part.startsWith('#')?'cm':/^["']/.test(part)?'str':/^\d/.test(part)?'num':/^[a-z]/i.test(part)?'kw':'op';
-    span.textContent=part;
-    pre.append(span);
-  }
-}
-function measure() {
-  for (const {box,pre} of rows) {
-    if (!pre.clientWidth) continue;
-    const probe=document.createElement('span');
-    probe.style.cssText='position:absolute;visibility:hidden;white-space:pre;pointer-events:none;left:0;top:0';
-    probe.textContent='0'.repeat(100);
-    pre.append(probe);
-    const cell=probe.getBoundingClientRect().width/100;
-    probe.textContent='x\nx';
-    const line=probe.getBoundingClientRect().height/2;
-    probe.remove();
-    const columns=Math.floor((pre.getBoundingClientRect().width+0.001)/cell);
-    box.querySelector('.figures').innerHTML='<b>'+columns+' cols</b> · '+cell.toFixed(2)+' px/cell · '+line.toFixed(1)+' px/row';
-  }
-}
-let renderId=0;
-async function render() {
-  const current=++renderId;
-  const code=$('edition').value==='Code';
-  $('liga').disabled=!code;
-  $('ligaLabel').hidden=!code;
-  $('sizeOut').value=$('size').value+' px';
-  $('reference').hidden=!$('refs').checked;
-  $('custom').hidden=$('sample').value!=='Your text';
-  document.body.classList.toggle('wrap',$('wrap').checked);
-  const text=$('custom').hidden ? samples[$('sample').value].join('\n') : $('custom').value;
-  const pending=[];
-  for (const {box,pre,name,reference} of rows) {
-    const title=reference ? name : name.name;
-    const family=reference ? 'Ref '+name : name[$('edition').value];
-    const weight=reference ? 400 : $('weight').value;
-    const style=!reference && $('italic').checked?'italic':'normal';
-    const lig=code && $('liga').checked ? 1:0;
-    box.querySelector('h3').textContent=title;
-    pre.style.fontFamily='"'+family+'", monospace';
-    pre.style.fontWeight=weight;
-    pre.style.fontStyle=style;
-    pre.style.fontSize=$('size').value+'px';
-    pre.style.lineHeight=$('height').value;
-    pre.style.fontFeatureSettings='"calt" '+lig+', "liga" '+lig+', "clig" '+lig;
-    highlight(pre,text);
-    pending.push(document.fonts.load(style+' '+weight+' 16px "'+family+'"'));
-  }
-  const results=await Promise.allSettled(pending);
-  if(current!==renderId)return;
-  const failures=results.filter(item=>item.status==='rejected'||!item.value.length);
-  $('problem').hidden=!failures.length;
-  $('problem').textContent=failures.length?'A font could not load. Open this file in Chrome or Safari to check the comparison.':'';
-  measure();
-}
-for (const node of document.querySelectorAll('input,select,textarea')) node.addEventListener('input',render);
-$('theme').onclick=()=>{
-  const dark=document.documentElement.classList.toggle('dark');
-  $('theme').textContent=dark?'Light mode':'Dark mode';
-};
-$('reset').onclick=()=>{
-  $('grid').open=false;
-  for(const s of document.querySelectorAll('select'))s.selectedIndex=0;
-  for(const i of document.querySelectorAll('input')) {
-    if(i.type==='checkbox')i.checked=i.defaultChecked;
-    else i.value=i.defaultValue;
-  }
-  if(document.documentElement.classList.contains('dark'))$('theme').click();
-  render();
-};
-new ResizeObserver(measure).observe($('primary'));
-render();
+@APP@
 </script>
 </body>
 </html>

@@ -42,13 +42,14 @@ uv run --locked --directory source sebmono audit .cache/independent --out .cache
 Changes to the shared model, geometry, dependency locks, naming, [font license](../source/design/OFL.txt), Unicode map or shared parameters invalidate every face.
 Family settings affect both editions and slopes of that width.
 Master and inventory files affect their width and slope.
-Layout changes affect the corresponding face and `code.fea` affects Code faces.
+Layout changes affect the corresponding face and `code.fea` and `operators.json` affect Code faces.
+Shared feature definitions and procedural glyphs affect both editions.
 A saved Studio edit invalidates its selected targets.
 A missing or altered TTF or WOFF2 causes both encodings of that face to be rebuilt.
 
 A scoped build also repairs stale faces already present in the selected output's manifest.
 Use a fresh `--out` for an isolated experiment.
-The complete set receives the stylesheet, specimen and font checksum manifest.
+The complete set receives the stylesheet, offline comparison, optimized site and font checksum manifest.
 Changes to [comparison inputs](../source/comparison/) can regenerate the package without recompiling outlines.
 
 [The publication module](../source/sebmono/build/publication.py) serializes writers with a per-output lock.

@@ -9,6 +9,7 @@ from sebmono.engine.edits import Outline, plan, read_draft, revision, store
 from sebmono.engine.model import FACES, Face, Model, digest, read_edits
 from sebmono.engine.ufo import export
 from sebmono.paths import WORK
+from sebmono.studio.preview import measurements, sample
 
 
 def prepare(face):
@@ -60,13 +61,22 @@ def preview(face, data, save):
         if name not in current.order:
             continue
         before = Outline(current, name).path()
-        after = (
-            Outline(Model(other, edits + [entry]), name).path()
-            if other.stem in entry["targets"]
-            else before
+        proposal = (
+            Model(other, edits + [entry]) if other.stem in entry["targets"] else current
         )
+        after = Outline(proposal, name).path() if proposal is not current else before
         proofs.append(
-            dict(family=family, width=other.width, before=before, after=after)
+            dict(
+                family=family,
+                width=other.width,
+                before=before,
+                after=after,
+                metrics=measurements(proposal, name),
+                text=sample(
+                    current, proposal, data.get("sample", ""), data.get("feature", "")
+                ),
+                conflicts=[c for c in conflicts if c.startswith("SebMono" + family)],
+            )
         )
     return dict(
         proofs=proofs,

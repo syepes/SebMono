@@ -8,11 +8,12 @@ from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
 
-from sebmono.engine import geometry, metadata, optical
+from sebmono.engine import extensions, geometry, metadata, optical
 from sebmono.paths import DESIGN
 
 WEIGHTS = metadata.WEIGHTS
 CMAP = json.loads((DESIGN / "unicode.json").read_text())
+CMAP.update(extensions.SYMBOLS)
 EDITS = DESIGN / "edits.json"
 
 
@@ -78,7 +79,7 @@ class Model:
     def __init__(self, face, edits=None, params=None):
         self.face = face
         self.meta = load("inventory", face.frame)[face.stem]
-        self.order = self.meta["order"]
+        self.order = self.meta["order"] + list(extensions.EXTRA)
         self.masters = load("masters", face.frame)
         self.params = params or json.loads((DESIGN / "parameters.json").read_text())
         self.settings = self.params["shared"] | self.params["families"].get(
@@ -94,21 +95,31 @@ class Model:
     def glyph(self, name, weight=None):
         face = self.face
         w = face.weight if weight is None else weight
+        if name in extensions.EXTRA:
+            width, pattern, coords = extensions.outline(self, name, w)
+        else:
+            width, pattern, coords = self.master(name, w)
+        return self.adjust(name, width, pattern, coords)
+
+    def master(self, name, w):
         branch = geometry.topology(self.masters[name], w)
         advance, pattern = branch[:2]
-        width = advance * face.width
+        width = advance * self.face.width
         coords = geometry.coordinates(branch, w)
         coords = optical.refine(
             name, width, pattern, coords, self.settings["strokeReduction"], w
         )
         if name == "l":
             pattern, coords = optical.add_flag(pattern, coords, width)
+        return width, pattern, coords
+
+    def adjust(self, name, width, pattern, coords):
         local = self.params["glyphs"].get(name, {})
         coords = geometry.apply(
             name, width, pattern, coords, self.settings | local, local
         )
         for change in self.edits.get(name, []):
             if digest([pattern, coords]) != change["base"]:
-                raise ValueError(f"{face.stem}/{name}: edit needs rebasing")
+                raise ValueError(f"{self.face.stem}/{name}: edit needs rebasing")
             coords = [a + b for a, b in zip(coords, change["delta"], strict=True)]
         return width, pattern, coords

@@ -27,13 +27,16 @@ A repeat build reuses unchanged faces.
 | --- | --- |
 | `build/TTF/` | 80 desktop fonts in five family folders |
 | `build/WOFF2/` | 80 web fonts and `seb-mono.css` |
-| [Compare.html](../Compare.html) | Offline preview with all styles and six reference fonts |
+| [Compare.html](../Compare.html) | Offline preview with all styles and eleven reference fonts |
+| `build/site/` | Pages comparison with versioned font URLs |
 | `build/SHA256SUMS.txt` | Checksums for all 160 fonts |
 | `build/OFL.txt` | License and attribution |
 
 `verify` checks both formats, names, spacing, coverage, shaping and the packaged files.
-`compare --check` compares the ten Regular faces and six reference fonts against the [saved baseline](../.agents/skills/sebmono-compare/references/baseline.md).
+`compare --check` compares the ten Regular faces and eleven reference fonts against the [saved baseline](../.agents/skills/sebmono-compare/references/baseline.md).
 If you changed the design, [review any differences](development.md#review-a-comparison) before updating the baseline.
+
+See [features and app settings](features.md) and [release quality checks](quality.md) for the visual, browser and terminal tests.
 
 ## Develop one face
 

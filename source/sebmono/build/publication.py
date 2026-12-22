@@ -9,6 +9,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from sebmono.locking import locked
+from sebmono.paths import BASELINE, ROOT
 
 
 def digest(value: object) -> str:
@@ -36,13 +37,23 @@ def write_state(path: Path, data: dict) -> None:
 
 
 STATE = Path(".sebmono/state.json")
+PREPARED = Path(".sebmono/prepared.json")
+# Only these tracked files may be replaced by the release transaction.
+RELEASE_FILES = (
+    "source/pyproject.toml",
+    "source/uv.lock",
+    "README.md",
+    "CHANGELOG.md",
+    BASELINE.relative_to(ROOT).as_posix(),
+    "Compare.html",
+)
 
 
 def destination(root: Path, name: str) -> Path:
     relative = Path(name)
     if (
-        relative != STATE
-        and name != "Compare.html"
+        relative not in (STATE, PREPARED)
+        and name not in RELEASE_FILES
         and not relative.is_relative_to("build")
     ):
         raise ValueError(f"Unexpected build path: {name}")

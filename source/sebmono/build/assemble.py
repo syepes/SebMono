@@ -1,4 +1,4 @@
-"""Generate or check the web stylesheet, offline specimen and font manifest."""
+"""Generate or check the web stylesheet, comparison pages and font manifest."""
 
 import json
 from base64 import b64encode
@@ -11,8 +11,15 @@ from fontTools.ttLib import TTFont
 
 from sebmono.engine import metadata
 from sebmono.paths import COMPARISON
+from sebmono.engine.extensions import FEATURES
+from sebmono.engine.model import CMAP
 
 REFERENCES = (
+    "Atkinson Hyperlegible Mono.woff2",
+    "Cascadia Code.woff2",
+    "Fira Code.woff2",
+    "JetBrains Mono.woff2",
+    "Monaspace Neon.woff2",
     "IBM Plex Mono.otf",
     "Intel One Mono.otf",
     "Iosevka.woff2",
@@ -104,7 +111,21 @@ def artifacts(project: Path, *, existing: Path | None = None) -> dict[Path, byte
     if versions != {f"Version {metadata.VERSION}"}:
         raise ValueError(f"Expected version {metadata.VERSION}, found {versions}")
 
-    css, faces = [], []
+    css, faces, online = [], [], []
+    site = root / "site"
+    files = {}
+    stats = {}
+
+    def add_font(path, header):
+        blob = path.read_bytes()
+        files[site / "fonts" / path.name] = blob
+        version = sha256(blob).hexdigest()[:16]
+        online.append(f'{header}fonts/{quote(path.name)}?v={version}"); }}')
+        faces.append(embedded_rule(path, header))
+
+    for family, (cell, _) in metadata.SIZES.items():
+        stats["SebMono " + family] = [cell / 1000, metadata.X_HEIGHT / 1000]
+
     for path in fonts:
         actual = resolve(path)
         with TTFont(actual, lazy=True) as font:
@@ -112,28 +133,56 @@ def artifacts(project: Path, *, existing: Path | None = None) -> dict[Path, byte
             header = face_header(font, metadata.FAMILIES[key])
         url = quote(path.relative_to(root / "WOFF2").as_posix())
         css.append(f'{header}{url}"); }}')
-        faces.append(embedded_rule(actual, header))
+        add_font(actual, header)
 
     references = []
-    for filename in REFERENCES:
-        path = COMPARISON / "references" / filename
+    for path in reference_fonts():
         with TTFont(path, lazy=True) as font:
-            header = face_header(font, "Ref " + path.stem)
-            references.append(
-                (cell_width(font), path.stem, embedded_rule(path, header))
-            )
-    references.sort()
-    faces.extend(rule for _, _, rule in references)
+            name = path.stem
+            cmap = font.getBestCmap()
+            if (
+                "fvar" in font
+                or font["OS/2"].usWeightClass != 400
+                or font["OS/2"].fsSelection & 1
+            ):
+                raise ValueError(f"{name}: expected static upright Regular")
+            if not all(cp in cmap for cp in range(32, 127)):
+                raise ValueError(f"{name}: missing ASCII")
+            add_font(path, face_header(font, "Ref " + name))
+            references.append(name)
+            stats[name] = [
+                cell_width(font),
+                getattr(font["OS/2"], "sxHeight", 0) / font["head"].unitsPerEm,
+                sorted(cmap),
+            ]
     credits = (COMPARISON / "credits.txt").read_text() + resolve(
         root / "OFL.txt"
     ).read_text()
+    for license in sorted((COMPARISON / "licenses").glob("*.txt")):
+        credits += "\n\n" + license.stem + "\n" + license.read_text()
     page = (COMPARISON / "template.html").read_text()
-    page = page.replace("@GRID@", (COMPARISON / "grid.html").read_text())
+    for token, filename in (
+        ("GRID", "grid.html"),
+        ("APP", "app.js"),
+        ("CSS", "style.css"),
+    ):
+        if "@" + token + "@" in page:
+            page = page.replace("@" + token + "@", (COMPARISON / filename).read_text())
     page = page.replace("@LICENSE@", escape(credits)).replace(
         "@VERSION@", escape(metadata.VERSION)
     )
-    page = page.replace("@FAMILIES@", json.dumps(menu))
-    page = page.replace("@REFERENCES@", json.dumps([name for _, name, _ in references]))
+    for token, data in {
+        "FAMILIES": menu,
+        "REFERENCES": references,
+        "STATS": stats,
+        "FEATURES": FEATURES,
+        "GLYPHS": {v: k for k, v in CMAP.items()},
+    }.items():
+        page = page.replace(
+            "__" + token + "__",
+            json.dumps(data, separators=(",", ":")).replace("<", "\\u003c"),
+        )
+    files[site / "index.html"] = page.replace("@FACES@", "\n".join(online)).encode()
     # Keep the large base64 payload as bytes rather than widening it to Unicode.
     before, after = page.encode().split(b"@FACES@")
     manifest = "".join(
@@ -141,6 +190,7 @@ def artifacts(project: Path, *, existing: Path | None = None) -> dict[Path, byte
         for p in desktop + fonts
     )
     return {
+        **files,
         root / "WOFF2/seb-mono.css": ("\n".join(css) + "\n").encode(),
         project / "Compare.html": b"".join([before, b"\n".join(faces), after]),
         root / "SHA256SUMS.txt": manifest.encode(),
@@ -156,4 +206,4 @@ def verify_artifacts(root: Path) -> None:
     ]
     if stale:
         raise ValueError("Missing or stale files: " + ", ".join(stale))
-    print("Verified stylesheet, offline specimen and font checksums.")
+    print("Verified stylesheet, comparison pages and font checksums.")

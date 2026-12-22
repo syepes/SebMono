@@ -1,0 +1,32 @@
+{
+  "variants": {
+    "cv01": ["l", "Flat foot l"],
+    "cv02": ["I", "Short bars I"],
+    "cv03": ["1", "Flagged 1 without a base"],
+    "cv04": ["a", "Single-storey a"],
+    "cv05": ["g", "Open-tail g"],
+    "cv06": ["i", "Square dot i"],
+    "cv07": ["@", "Compact at sign"],
+    "cv08": ["&", "Narrow ampersand"],
+    "cv09": ["*", "Raised asterisk"],
+    "cv10": ["$", "Short dollar stem"]
+  },
+  "sets": {
+    "ss01": ["Distinct characters", "0I1li"],
+    "ss02": ["Simple forms", "ag@&"],
+    "ss03": ["Strong punctuation", ".,:;!*"],
+    "ss04": ["Math notation", "0-*+="],
+    "ss05": ["Small text", "Ili1.,:;!"],
+    "ss06": ["Contextual spacing", "rn mm mw ii il .."]
+  },
+  "operators": {
+    "ss11": ["Arrows", "-> <- => <-> ==> --> <--"],
+    "ss12": ["Comparisons", "<= >= == != === !== /= <>"],
+    "ss13": ["Pipelines", "|> <| <~ ~> <~> <|>"],
+    "ss14": ["Logic", "&& ||"],
+    "ss15": ["Comments", "// /* */ /**/"],
+    "ss16": ["Type annotations", ":: := ::="],
+    "ss17": ["Math operators", "++ -- <=> =~"],
+    "ss18": ["HTML and XML", "<!-- </ /> -->"]
+  }
+}

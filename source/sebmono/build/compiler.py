@@ -7,34 +7,13 @@ from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.ttLib import TTFont
 
-from sebmono.engine import metadata
+from sebmono.engine import features, metadata
 from sebmono.engine.model import CMAP, Model
 from sebmono.engine.ufo import export
 from sebmono.paths import DESIGN
 from sebmono.qa import shaping
-
-
-def attach_code(font):
-    extra = TTFont()
-    extra.setGlyphOrder(font.getGlyphOrder())
-    addOpenTypeFeaturesFromString(extra, (DESIGN / "code.fea").read_text())
-    gsub = font["GSUB"].table
-    appended = extra["GSUB"].table
-    offset = len(gsub.LookupList.Lookup)
-    for lookup in appended.LookupList.Lookup:
-        for table in lookup.SubTable:
-            for record in getattr(table, "SubstLookupRecord", []):
-                record.LookupListIndex += offset
-    gsub.LookupList.Lookup.extend(appended.LookupList.Lookup)
-    gsub.LookupList.LookupCount = len(gsub.LookupList.Lookup)
-    indices = appended.FeatureList.FeatureRecord[0].Feature.LookupListIndex
-    for record in gsub.FeatureList.FeatureRecord:
-        if record.FeatureTag == "calt":
-            record.Feature.LookupListIndex.extend(offset + i for i in indices)
-            record.Feature.LookupCount = len(record.Feature.LookupListIndex)
 
 
 def compile_face(face, stage, edits=None, params=None, backend="direct"):
@@ -49,7 +28,8 @@ def compile_face(face, stage, edits=None, params=None, backend="direct"):
         compile_direct(model, ttf)
     else:
         with TemporaryDirectory() as work:
-            source = export(model, Path(work))
+            # Both backends attach GSUB after compiling outlines.
+            source = export(model, Path(work), include_features=False)
             result = subprocess.run(
                 [
                     "fontc",
@@ -87,8 +67,7 @@ def compile_face(face, stage, edits=None, params=None, backend="direct"):
         )
         f["OS/2"].sxHeight = metadata.X_HEIGHT
         f["OS/2"].sCapHeight = metadata.CAP_HEIGHT
-        if face.code:
-            attach_code(f)
+        features.attach(f, face.code)
         f["post"].isFixedPitch = 1
         f["post"].italicAngle = model.meta["angle"]
         f["post"].underlinePosition = -50

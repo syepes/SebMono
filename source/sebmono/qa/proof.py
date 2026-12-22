@@ -18,17 +18,17 @@ THEMES = (("#fafaf8", "#182125", "#196b60"), ("#172126", "#f2f6f7", "#87dccc"))
 def render(reference, out, style, code, save):
     # Draw without resizing so the 12 px samples can expose missing strokes.
     width, height = 530, 174
-    image = Image.new("RGB", (2 * width, len(metadata.SIZES) * len(THEMES) * height))
+    image = Image.new("RGB", (width, 2 * len(metadata.SIZES) * len(THEMES) * height))
     draw = ImageDraw.Draw(image)
     for index, family in enumerate(metadata.SIZES):
         face = Face(family, style, code)
         for column, root in enumerate((reference, out)):
             file = root / face.path("TTF")
-            x = column * width
+            x = 0
             label = "Candidate" if column else "Reference"
             edition = "Code" if code else "Standard"
             for theme, (bg, fg, accent) in enumerate(THEMES):
-                y = (len(THEMES) * index + theme) * height
+                y = (2 * (len(THEMES) * index + theme) + column) * height
                 draw.rectangle((x, y, x + width - 1, y + height - 1), fill=bg)
                 draw.text(
                     (x + 16, y + 11),

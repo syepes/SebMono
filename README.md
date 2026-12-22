@@ -1,12 +1,15 @@
-# SebMono 1.0.0
+# SebMono 1.1.0
 
 SebMono is a monospaced font for code, terminals and text-heavy interfaces.
 Start with **SebMono Micro** at 13 pt in a terminal or 16 px in an editor.
 For long logs and narrow panes, **Nano** fits the most columns.
 For more space between letters, try **Comfortable**.
 
-**[Live font comparison](https://syepes.github.io/SebMono/)** lets you try your own text across all five widths and six reference fonts without installing anything.
-For offline use, open [Compare.html](Compare.html) from a local copy of the repository.
+Try the [published release](https://syepes.github.io/SebMono/) without installing anything.
+Open [Compare.html](Compare.html) locally to try the latest changes against **11 reference fonts**.
+Use **Fonts** to choose any combination, **Typography** to test variants and **Characters** to check coverage.
+Samples stay stacked vertically at the same left edge.
+**Copy settings link** leaves your custom text out of the URL.
 
 ## Choose a width and style
 
@@ -29,9 +32,16 @@ Each family has **16 styles** across Regular, Medium, SemiBold and Bold, with ma
 - **Standard** is the default and shows operators such as `->` and `&&` literally.
 - **Code** can join operators visually while preserving one cell per character.
 
+## Personalize the font
+
+The local build includes 7,746 characters per face and ten optional letter, number and symbol variants.
+Try `ss01` for clearer identifiers, `ss03` for stronger punctuation or `ss05` for small terminal text.
+In Code, disable `calt` and enable `ss11` for arrows alone.
+See the [feature guide](docs/features.md) for all presets, groups, terminal symbols and app settings.
+
 ## Install
 
-On macOS or Linux, install [uv and stable Rust](docs/README.md) and run this command from the SebMono repository root.
+On macOS, Linux or Windows, install [uv and stable Rust](docs/README.md) and run this command from the SebMono repository root.
 Linux also needs Fontconfig (`fc-cache`).
 
 ```sh
@@ -41,6 +51,16 @@ uv run --locked --directory source sebmono install
 The command builds the fonts as needed and installs all 80 desktop styles for your account.
 It preserves existing fonts by default.
 Append `--update` to replace changed SebMono fonts, `--system` to install for everyone, or both to update the system installation.
+For one edition, append `--family Micro --edition Code`.
+Use `--from-release` to install the latest published TTF files, which may predate local changes.
+
+```sh
+uv run --locked --directory source sebmono list
+uv run --locked --directory source sebmono doctor --terminal wezterm
+uv run --locked --directory source sebmono uninstall --family Micro --dry-run
+```
+
+Omit `--dry-run` to remove unchanged files managed by the installer.
 See [installation locations and troubleshooting](docs/development.md#install-desktop-fonts).
 
 To install just one width manually, open its folder under `build/TTF/` and install the 16 TTF files with your system font manager.

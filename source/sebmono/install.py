@@ -1,5 +1,6 @@
-"""Install the verified desktop release into one macOS or Linux font directory."""
+"""Install the verified desktop release into one macOS, Windows or Linux font directory."""
 
+import json
 import os
 import shlex
 import shutil
@@ -7,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 from collections import defaultdict
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
@@ -31,7 +32,13 @@ def locations():
         if not data.is_absolute():
             data = home / ".local/share"
         return data / "fonts", Path("/usr/local/share/fonts")
-    raise ValueError("Font installation requires macOS or Linux")
+    if sys.platform == "win32":
+        if not all(os.getenv(k) for k in ("LOCALAPPDATA", "WINDIR")):
+            raise ValueError("Missing Windows font directories")
+        return Path(os.environ["LOCALAPPDATA"]) / "Microsoft/Windows/Fonts", Path(
+            os.environ["WINDIR"]
+        ) / "Fonts"
+    raise ValueError("Font installation requires macOS, Windows or Linux")
 
 
 def release(root):
@@ -87,9 +94,9 @@ def inventory(directory):
 
 @dataclass(frozen=True)
 class Change:
-    source: Path
+    source: Path | None
     target: Path
-    digest: str
+    digest: str | None
     previous: str | None
 
 
@@ -129,6 +136,10 @@ def run(*args):
 @contextmanager
 def directory_lock(directory, elevated):
     # Serialize installers from different checkouts without leaving a lock in Fonts.
+    if sys.platform == "win32":
+        with locked(directory / ".sebmono"):
+            yield
+        return
     import fcntl
 
     if not directory.exists():
@@ -154,7 +165,8 @@ def staged(source, target, digest, elevated):
         else:
             with source.open("rb") as src, stage.open("xb") as dst:
                 shutil.copyfileobj(src, dst)
-                os.fchmod(dst.fileno(), 0o644)
+                if os.name != "nt":
+                    os.fchmod(dst.fileno(), 0o644)
         if checksum(stage) != digest:
             raise ValueError(f"Staged checksum mismatch: {target}")
         yield stage
@@ -182,25 +194,36 @@ def remove(path, elevated):
         path.unlink()
 
 
-def apply(changes, elevated):
+def apply(changes, elevated, system=False):
     """Keep rollback copies outside the font search path until all writes succeed."""
     work = Path(tempfile.mkdtemp(prefix="sebmono-install-"))
     installed = []
+    backups = {item.target: work / str(i) for i, item in enumerate(changes)}
     try:
         for item in changes:
             if item.previous:
-                shutil.copy2(item.target, work / item.source.name)
-                if checksum(work / item.source.name) != item.previous:
+                shutil.copy2(item.target, backups[item.target])
+                if checksum(backups[item.target]) != item.previous:
                     raise ValueError(f"Font changed during backup: {item.target}")
         for item in changes:
+            if item.source is None:
+                if item.target.is_symlink() or checksum(item.target) != item.previous:
+                    raise ValueError(f"Changed file: {item.target}")
+                remove(item.target, elevated)
+                installed.append(item)
+                continue
             with staged(item.source, item.target, item.digest, elevated) as stage:
                 publish(stage, item.target, item.previous, elevated)
                 installed.append(item)
+        if sys.platform == "win32":
+            from sebmono.windows import register
+
+            register(changes, system)
     except BaseException:
         try:
             for item in reversed(installed):
                 if item.previous:
-                    backup = work / item.source.name
+                    backup = backups[item.target]
                     with staged(backup, item.target, item.previous, elevated) as stage:
                         if not elevated:
                             shutil.copystat(backup, stage)
@@ -217,7 +240,25 @@ def apply(changes, elevated):
     shutil.rmtree(work)
 
 
-def install(build_args, *, system, update):
+RECEIPT = ".sebmono-installed.json"
+
+
+def managed(directory):
+    path = directory / RECEIPT
+    if path.is_symlink():
+        raise ValueError(f"Unsafe receipt {path}")
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text())
+    if not isinstance(data, dict) or any(
+        k not in FACES or not isinstance(v, str) or len(v) != 64
+        for k, v in data.items()
+    ):
+        raise ValueError("Invalid installation receipt")
+    return data
+
+
+def destination(system):
     user, shared = locations()
     if system and shared.resolve() != shared:
         raise ValueError(f"Unsafe system font directory: {shared}")
@@ -225,21 +266,105 @@ def install(build_args, *, system, update):
     if user.is_relative_to(shared) or shared.is_relative_to(user):
         raise ValueError("Unsafe or overlapping font directories")
     directory, other = (shared, user) if system else (user, shared)
-    elevated = system and os.geteuid() != 0
-    pipeline.run(build_args)
-    with locked(ROOT / ".sebmono"):
-        sources = release(ROOT)
-        overlap = inventory(other)
+    return directory, other, system and os.name != "nt" and os.geteuid() != 0
+
+
+def transact(directory, changes, records, elevated, system):
+    if not changes:
+        return
+    # Only new files and previously managed paths are owned by this installer.
+    # An explicit upgrade of a manually installed face preserves its ownership.
+    new = records.copy()
+    for change in changes:
+        stem = change.target.stem
+        if change.source is None:
+            del new[stem]
+        elif change.previous is None or stem in records:
+            new[stem] = change.digest
+    with tempfile.TemporaryDirectory() as work:
+        if new != records:
+            target = directory / RECEIPT
+            source = Path(work) / RECEIPT
+            source.write_text(json.dumps(new, sort_keys=True))
+            changes = [
+                *changes,
+                Change(source, target, checksum(source), checksum(target)),
+            ]
+        apply(changes, elevated, system)
+
+
+def uninstall(args):
+    directory, _, elevated = destination(args.system)
+    if not directory.exists():
+        print("No managed fonts.")
+        return
+    changes = []
+    with nullcontext() if args.dry_run else directory_lock(directory, elevated):
+        records = managed(directory)
+        for stem in pipeline.select(args):
+            if stem not in records:
+                continue
+            path = directory / (stem + ".ttf")
+            if (
+                path.is_symlink()
+                or checksum(path) != records[stem]
+                or identity(path) != stem
+            ):
+                print(f"Skipped modified or missing file {path}")
+                continue
+            changes.append(Change(None, path, None, records[stem]))
+            if args.dry_run:
+                print(f"Would remove {path}")
+        if args.dry_run:
+            return
+        transact(directory, changes, records, elevated, args.system)
+    print(f"{len(changes)} removed from {directory}")
+    refresh(changes, elevated, directory)
+
+
+def install(args):
+    from sebmono.distribution import fetch
+
+    directory, other, elevated = destination(args.system)
+    selected = pipeline.select(args)
+    if not args.from_release:
+        pipeline.run(args.build_args)
+    with (
+        tempfile.TemporaryDirectory() as work,
+        nullcontext() if args.from_release else locked(ROOT / ".sebmono"),
+    ):
+        sources = (
+            fetch(Path(work), selected)
+            if args.from_release
+            else {s: v for s, v in release(ROOT).items() if s in selected}
+        )
+        overlap = inventory(other).keys() & sources.keys()
         if overlap:
             print(
-                f"Warning: {len(overlap)} SebMono styles in {other} may overlap. "
-                "Leaving that installation untouched.",
+                f"Warning: {len(overlap)} SebMono styles in {other} may overlap. Leaving that installation untouched.",
                 file=sys.stderr,
             )
-        with directory_lock(directory, elevated):
-            changes, skipped = plan(sources, directory, update)
-            if changes:
-                apply(changes, elevated)
+        with nullcontext() if args.dry_run else directory_lock(directory, elevated):
+            records = managed(directory)
+            changes, skipped = plan(sources, directory, args.update)
+            for change in changes:
+                stem = change.source.stem
+                if stem in records and (
+                    change.target != directory / (stem + ".ttf")
+                    or change.previous != records[stem]
+                ):
+                    raise ValueError(f"Managed font was modified or moved: {stem}")
+            if args.dry_run:
+                for stem in skipped:
+                    print(f"Would skip {stem} (use --update)")
+                for change in changes:
+                    print(
+                        "Would update" if change.previous else "Would install",
+                        change.target,
+                    )
+                print(f"{len(changes)} planned, {len(skipped)} skipped.")
+                return
+            transact(directory, changes, records, elevated, args.system)
 
     added = sum(item.previous is None for item in changes)
     updated = len(changes) - added
@@ -250,6 +375,10 @@ def install(build_args, *, system, update):
     )
     if skipped:
         print(f"Use --update to replace: {', '.join(skipped)}")
+    refresh(changes, elevated, directory)
+
+
+def refresh(changes, elevated, directory):
     if changes and sys.platform == "linux":
         command = ["/usr/bin/sudo", "/usr/bin/fc-cache"] if elevated else ["fc-cache"]
         try:

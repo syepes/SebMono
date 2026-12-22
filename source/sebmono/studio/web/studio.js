@@ -4,6 +4,7 @@ const sliders = [
   ["scaleX", "Width", 0.7, 1.3, 0.01, 1],
   ["scaleY", "Height", 0.7, 1.3, 0.01, 1],
   ["shear", "Slant", -0.25, 0.25, 0.01, 0],
+  ["stroke", "Stroke", -16, 16, 1, 0],
   ["dx", "Horizontal", -100, 100, 1, 0],
   ["dy", "Vertical", -100, 100, 1, 0],
 ];
@@ -11,12 +12,12 @@ let revision,
   stem,
   token,
   seq = 0,
-  timer,
-  fontId = 0;
-const fonts = new Map();
+  timer;
 const status = (s) => ($("status").textContent = s);
 const name = () => {
   const value = $("glyph").value;
+  if (/^U\+[0-9a-f]{1,6}$/i.test(value))
+    return config.cmap[parseInt(value.slice(2), 16)];
   return Array.from(value).length === 1
     ? config.cmap[value.codePointAt(0)]
     : value;
@@ -60,9 +61,12 @@ async function preview() {
       name: name(),
       scope: $("scope").value,
       controls,
+      sample: $("sample").value,
+      feature: $("feature").value,
     });
     if (seq !== id) return;
     $("proofs").replaceChildren();
+    $("lines").replaceChildren();
     for (const item of data.proofs) {
       const div = document.createElement("div");
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -77,7 +81,52 @@ async function preview() {
         p.setAttribute("transform", "scale(1 -1)");
         svg.append(p);
       }
-      div.append(svg, item.family);
+      const [left, right, density] = item.metrics;
+      const guides = document.createElementNS(svg.namespaceURI, "path");
+      guides.setAttribute(
+        "d",
+        "M0 -900V200M" + item.width + " -900V200M-100 0H" + (item.width + 100),
+      );
+      guides.setAttribute("stroke", "#63877d");
+      guides.setAttribute("stroke-width", "7");
+      svg.append(guides);
+      const label = document.createElement("strong");
+      label.textContent = item.family;
+      div.append(
+        label,
+        svg,
+        "Left " + left + " · Right " + right + " · Ink " + density + "%",
+      );
+      if (item.conflicts.length) {
+        div.className = "conflict";
+        div.append(item.conflicts.join(" · "));
+      }
+      if (item.text)
+        for (const state of ["before", "after"]) {
+          const line = document.createElement("div");
+          const caption = document.createElement("span");
+          caption.textContent = item.family + " / " + state;
+          const drawing = document.createElementNS(svg.namespaceURI, "svg");
+          drawing.setAttribute(
+            "viewBox",
+            "-60 -1000 " + (item.text.width + 120) + " 1350",
+          );
+          drawing.style.width = (item.text.width + 120) / 1000 + "em";
+          drawing.style.height = "1.35em";
+          drawing.setAttribute("aria-label", $("sample").value);
+          const path = document.createElementNS(svg.namespaceURI, "path");
+          path.setAttribute("fill", "currentColor");
+          path.setAttribute("transform", "scale(1 -1)");
+          path.setAttribute("d", item.text[state]);
+          drawing.append(path);
+          line.append(caption, drawing);
+          $("lines").append(line);
+        }
+      else if ($("sample").value) {
+        const line = document.createElement("div");
+        line.textContent = item.family + " · Build this face to preview text";
+        $("lines").append(line);
+      }
       $("proofs").append(div);
     }
     $("undo").disabled = !data.history;
@@ -150,41 +199,9 @@ function show() {
 function renderLines() {
   $("px").value = $("size").value;
   $("lines").style.fontSize = $("size").value + "px";
-  for (const line of $("lines").children)
-    if (!line.dataset.missing) line.lastChild.textContent = $("sample").value;
 }
 function samples() {
   $("lines").replaceChildren();
-  renderLines();
-  for (const family of config.families) {
-    const line = document.createElement("div");
-    const label = document.createElement("span");
-    label.textContent = family;
-    line.append(label, document.createTextNode($("sample").value));
-    $("lines").append(line);
-    const key = face(family);
-    if (!config.built.includes(key)) {
-      line.textContent = "";
-      line.append(label, "Build this face to load a sample");
-      line.dataset.missing = "1";
-      continue;
-    }
-    if (!fonts.has(key))
-      fonts.set(
-        key,
-        new FontFace("Proof" + ++fontId, "url(/studio/proof/" + key + ")"),
-      );
-    const font = fonts.get(key);
-    font
-      .load()
-      .then((f) => {
-        document.fonts.add(f);
-        line.style.fontFamily = f.family;
-      })
-      .catch(() => {
-        line.lastChild.textContent = "Build this face to load a sample";
-      });
-  }
   renderLines();
 }
 async function open() {
@@ -239,7 +256,88 @@ $("reset").onclick = () => {
   preview();
 };
 $("preview").onclick = preview;
-$("size").oninput = $("sample").oninput = renderLines;
+$("size").oninput = renderLines;
+$("sample").oninput = $("feature").onchange = refresh;
+const search = Object.entries(config.cmap).map(([cp, g]) => [
+  g,
+  "U+" +
+    Number(cp).toString(16).padStart(4, "0").toUpperCase() +
+    " " +
+    String.fromCodePoint(cp) +
+    " " +
+    config.unicode[cp],
+]);
+for (const g of config.alternates) search.push([g, "Alternate"]);
+$("glyph").oninput = () => {
+  invalidate();
+  const query = $("glyph").value.toLowerCase();
+  const found = search
+    .filter(([g, s]) => (g + " " + s).toLowerCase().includes(query))
+    .slice(0, 30);
+  $("suggestions").replaceChildren(...found.map(([g, s]) => new Option(s, g)));
+};
+for (const [tag, text] of Object.entries({
+  zero: "Zero",
+  frac: "Fraction",
+  onum: "Old-style",
+  lnum: "Lining",
+}))
+  $("feature").add(new Option(text, tag));
+for (const [group, items] of Object.entries(config.features))
+  for (const [tag, labels] of Object.entries(items))
+    $("feature").add(
+      new Option(tag + " · " + labels[group === "variants" ? 1 : 0], tag),
+    );
+
+const storage = "sebmono.experiments.v1";
+function experiments() {
+  try {
+    return new Map(JSON.parse(localStorage.getItem(storage) || "[]"));
+  } catch {
+    return new Map();
+  }
+}
+function menu() {
+  $("experiments").length = 1;
+  for (const key of experiments().keys())
+    $("experiments").add(new Option(key, key));
+}
+menu();
+$("remember").onclick = () => {
+  if (!revision || !name()) return status("Open a face and select a glyph.");
+  const key = prompt("Name this slider experiment")?.trim();
+  if (!key) return;
+  const all = experiments();
+  if (all.has(key) && !confirm("Replace this experiment?")) return;
+  const values = Object.fromEntries(
+    ["glyph", "scope", "sample", "feature", ...sliders.map(([k]) => k)].map(
+      (k) => [k, $(k).value],
+    ),
+  );
+  all.set(key, { stem, revision, values });
+  try {
+    localStorage.setItem(storage, JSON.stringify([...all]));
+    menu();
+  } catch {
+    status("Browser storage unavailable.");
+  }
+};
+$("experiments").onchange = () => {
+  const item = experiments().get($("experiments").value);
+  if (!item) return;
+  if (item.stem !== stem || item.revision !== revision)
+    return status("Open " + item.stem + " with the matching design revision.");
+  for (const k of [
+    "glyph",
+    "scope",
+    "sample",
+    "feature",
+    ...sliders.map(([k]) => k),
+  ])
+    $(k).value = item.values[k];
+  for (const [key] of sliders) $(key + "Value").value = $(key).value;
+  show();
+};
 $("theme").onclick = () => {
   $("theme").textContent = $("lines").classList.toggle("light")
     ? "Dark sample"

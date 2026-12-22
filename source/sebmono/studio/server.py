@@ -10,6 +10,8 @@ from fontra.core.server import FontraServer
 from fontra.filesystem.projectmanager import FileSystemProjectManager
 
 from sebmono.engine import metadata
+from sebmono.engine.extensions import FEATURES, EXTRA
+import unicodedata2
 from sebmono.engine.model import CMAP, FACES
 from sebmono.paths import ROOT, UI, WORK
 from sebmono.studio.projects import handle
@@ -63,6 +65,11 @@ class Projects(FileSystemProjectManager):
                     "Bold",
                     "BoldItalic",
                 ],
+                "features": FEATURES,
+                "alternates": list(EXTRA),
+                "unicode": {
+                    str(v): unicodedata2.name(chr(v), "") for v in CMAP.values()
+                },
                 "cmap": {str(v): n for n, v in CMAP.items()},
             }
         )

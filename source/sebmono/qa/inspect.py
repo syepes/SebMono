@@ -17,7 +17,9 @@ def describe(face, query, root, sample):
     if name not in model.order:
         raise ValueError(f"{query!r} is absent from {face.stem}")
     advance, pattern, coords = model.glyph(name)
-    branch = topology(model.masters[name], face.weight)
+    branch = (
+        topology(model.masters[name], face.weight) if name in model.masters else None
+    )
     result = {
         "face": face.stem,
         "frame": face.frame,
@@ -26,7 +28,7 @@ def describe(face, query, root, sample):
         "unicode": f"U+{CMAP[name]:04X}" if name in CMAP else None,
         "advance": advance,
         "cell": face.width,
-        "branch_weights": list(branch[3]),
+        "branch_weights": list(branch[3]) if branch else [face.weight],
         "points": len(coords) // 2 if isinstance(pattern, str) else 0,
         "components": pattern if isinstance(pattern, list) else [],
         "settings": model.settings | model.params["glyphs"].get(name, {}),

@@ -9,6 +9,10 @@ Run commands from the SebMono root with uv and stable Rust installed.
 The [builder](../../../source/sebmono/build/pipeline.py) resolves relative arguments from `source/` when run with `--directory source`.
 Keep the [Python lock](../../../source/uv.lock), [Rust lock](../../../source/crates/geometry/Cargo.lock) and bundled Fontra wheel available.
 
+A complete build also stages `build/site/` for Pages.
+Run the [quality checks](../../../docs/quality.md) before release.
+Use `install --dry-run` with face filters to inspect changes before installing.
+
 ## Select the output
 
 - To verify existing files, go directly to the checks below.
@@ -27,7 +31,7 @@ uv run --locked --directory source sebmono verify .cache/one --face SebMonoNanoC
 The five family arguments are Nano, Micro, Slim, Compact and Comfortable.
 Use style names such as `Italic` or `SemiBoldItalic` and editions `Standard` or `Code`.
 Omit the style and edition to build 16 faces for one family.
-Only a complete set produces the specimen and manifest.
+Only a complete set produces the comparison pages and manifest.
 
 ## Check the full release
 
@@ -41,7 +45,7 @@ For a separate release, pass its output root to [`sebmono verify`](../../../sour
 Verify copyright and license against [OFL.txt](../../../source/design/OFL.txt) and the designer and manufacturer against [naming.toml](../../../source/design/naming.toml).
 Check weights and line heights against [metadata.py](../../../source/sebmono/engine/metadata.py) and the complete Unicode map against [unicode.json](../../../source/design/unicode.json).
 The verifier checks both encodings and HarfBuzz cluster alignment.
-Full verification also checks CSS, the offline specimen and all font checksums.
+Full verification also checks CSS, both comparison pages and all font checksums.
 
 ## Diagnose a discrepancy
 

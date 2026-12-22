@@ -4,6 +4,8 @@
 The [short examples](../README.md#configure-your-app) use Micro.
 Use the same width for the editor and terminal when you want their columns to match.
 
+See the [feature guide](features.md) for optional character variants, selective ligatures and terminal fallback.
+
 ## Choose Standard or Code
 
 | Selection method | Standard | Code |

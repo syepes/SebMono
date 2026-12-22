@@ -9,6 +9,9 @@ Identify the width, edition, style, text and rendering application.
 For display bugs, first reproduce the user's sample with the same zoom, DPI and feature settings.
 Keep observations about the source, compiled font and selected application face separate.
 
+Run `uv run --locked --directory source sebmono doctor --family Micro --edition Code --terminal wezterm --json` to separate installed identities, offline shaping and measured fallback.
+Search by Unicode value in Studio or the Characters panel and trace optional forms using the [feature guide](../../../docs/features.md).
+
 ## Trace a glyph
 
 Run the [read-only probe](../../../source/sebmono/qa/inspect.py) from the SebMono root.
@@ -38,4 +41,4 @@ The optional `--text` requires a TTF and returns HarfBuzz triples of glyph ID, c
 Standard should keep operators literal.
 Code can substitute glyphs while preserving one cell and one cluster per input character for the tested operators.
 For terminal checks, run `uv run --locked --directory source sebmono verify --terminal` with WezTerm available.
-For a cross-family visual comparison, use [the offline specimen](../../../Compare.html).
+Compare families visually in [Compare.html](../../../Compare.html).

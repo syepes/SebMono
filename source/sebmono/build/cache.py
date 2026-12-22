@@ -1,4 +1,4 @@
-"""Track face inputs separately from specimen and release packaging."""
+"""Track face inputs separately from comparison and release packaging."""
 
 from hashlib import sha256
 
@@ -29,13 +29,14 @@ def fingerprints(params, edits, backend="direct"):
         DESIGN / "naming.toml",
         DESIGN / "OFL.txt",
         DESIGN / "unicode.json",
+        DESIGN / "features.json",
     ]
     if backend == "direct":
         shared.append(PACKAGE / "build/direct.py")
     common = digest(
         [backend, [(str(p.relative_to(SOURCE)), checksum(p)) for p in shared]]
     )
-    code = checksum(DESIGN / "code.fea")
+    code = [checksum(DESIGN / f) for f in ("code.fea", "operators.json")]
     frames = {
         key: [
             checksum(DESIGN / section / (key + ".json.gz"))

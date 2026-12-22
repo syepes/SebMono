@@ -5,6 +5,7 @@ import hashlib
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from sebmono.changelog import release_notes
 from sebmono.engine.version import font_version
 from sebmono.paths import ROOT
 
@@ -31,10 +32,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tag")
     parser.add_argument("--output", type=Path, help="Write the ZIPs and checksums here")
+    parser.add_argument(
+        "--notes", type=Path, help="Write the tagged changelog section here"
+    )
     args = parser.parse_args()
     try:
-        font_version(args.tag)
-    except ValueError as error:
+        version = font_version(args.tag)
+        if args.notes:
+            notes = release_notes(
+                (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), version
+            )
+            args.notes.parent.mkdir(parents=True, exist_ok=True)
+            args.notes.write_text(notes, encoding="utf-8")
+    except (ValueError, OSError) as error:
         parser.error(str(error))
 
     if args.output:

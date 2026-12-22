@@ -35,9 +35,24 @@ def parser():
         "--clean", action="store_true", help="Rebuild selected faces even if unchanged"
     )
 
+    release = commands.add_parser(
+        "release",
+        help="Prepare a verified release from staged files",
+        allow_abbrev=False,
+    )
+    release.add_argument("version", metavar="MAJOR.MINOR.PATCH")
+    release.add_argument(
+        "--dry-run", action="store_true", help="Preview without writing files"
+    )
+    release.add_argument(
+        "--publish",
+        action="store_true",
+        help="Commit, tag and push to origin/main after verification",
+    )
+
     install = commands.add_parser(
         "install",
-        help="Build and install all desktop styles on macOS or Linux",
+        help="Install desktop fonts on macOS, Linux or Windows",
         allow_abbrev=False,
     )
     install.set_defaults(build_args=build.parse_args([]))
@@ -52,6 +67,27 @@ def parser():
         help="Replace changed SebMono fonts in the selected scope",
     )
 
+    install.add_argument(
+        "--from-release",
+        action="store_true",
+        help="Verify and install the latest public TTF archive",
+    )
+    uninstall = commands.add_parser(
+        "uninstall", help="Remove unchanged, managed fonts", allow_abbrev=False
+    )
+    uninstall.add_argument("--system", action="store_true")
+    listing = commands.add_parser("list", help="List installed fonts in both scopes")
+    doctor = commands.add_parser(
+        "doctor", help="Inspect font selection, shaping and fallback"
+    )
+    doctor.add_argument("--terminal", choices=["wezterm"])
+    doctor.add_argument("--text", default="0O1Il -> => && │█   ")
+    for command in (install, uninstall, listing, doctor):
+        selection(command)
+        if command in (install, uninstall):
+            command.add_argument("--dry-run", action="store_true")
+        else:
+            command.add_argument("--json", action="store_true")
     export = commands.add_parser(
         "export", help="Write editable UFO and designspace files"
     )
@@ -120,10 +156,22 @@ def dispatch(args):
                 pipeline.run(args)
             else:
                 pipeline.export_sources(args)
+        case "release":
+            from sebmono.prepare import prepare
+
+            prepare(ROOT, args.version, dry_run=args.dry_run, publish=args.publish)
         case "install":
             from sebmono.install import install
 
-            install(args.build_args, system=args.system, update=args.update)
+            install(args)
+        case "uninstall":
+            from sebmono.install import uninstall
+
+            uninstall(args)
+        case "list" | "doctor":
+            from sebmono.qa.doctor import report
+
+            report(args)
         case "studio":
             from sebmono.studio.server import serve
 

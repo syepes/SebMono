@@ -22,7 +22,7 @@ Paths in the table are relative to `source/`.
 | [vendor/fontra/](../source/vendor/fontra/) | Bundled editor wheel, matching source and license |
 | [sebmono/build/](../source/sebmono/build/) | Compilers, cache, release assembly and publication |
 | [sebmono/install.py](../source/sebmono/install.py) | Desktop font installation, duplicate checks, updates and rollback |
-| [comparison/](../source/comparison/) | Offline comparison templates and reference fonts |
+| [comparison/](../source/comparison/) | Shared comparison interface, reference fonts and credits |
 | [sebmono/qa/](../source/sebmono/qa/) | Shaping, verification, inspection, comparisons and proofs |
 | [tests/](../source/tests/) | Engine, Studio, build and integration tests |
 
@@ -37,6 +37,13 @@ Paths in the table are relative to `source/`.
 4. The engine applies shared, family and glyph transforms in that order.
    It verifies the base coordinates before adding saved point adjustments.
    A stale adjustment stops the operation so the author can review it against the new geometry.
+
+[Extensions](../source/sebmono/engine/extensions.py) append glyphs after the original inventory so existing glyph indices remain stable.
+The model uses the selected width, weight and slope for generated contours, then applies the same transforms and saved edits.
+[Feature generation](../source/sebmono/engine/features.py) compiles the optional rules into a temporary layout table.
+It appends lookups to GSUB, adjusts nested lookup indices and remaps language systems after sorting feature records.
+Standard omits the Code groups.
+The original default contextual rules remain active in Code.
 
 ## From a Studio draft to a saved edit
 
@@ -58,11 +65,17 @@ It includes stale faces already present in the selected output, even during a sc
 Use a fresh `--out` directory for an isolated test.
 
 The [direct compiler](../source/sebmono/build/direct.py) builds outlines in memory.
-The alternate compiler passes a static designspace and UFO to fontc.
+The alternate compiler passes a static designspace and an outline-only UFO to fontc.
+Editable exports include `features.fea` for the additional rules.
+Both build paths attach those rules during finishing because the fontc feature parser rejects several legacy glyph names.
 [Shared finishing code](../source/sebmono/build/compiler.py) restores layout, applies edition features and naming, and writes TTF and WOFF2.
 [Shaping checks](../source/sebmono/qa/shaping.py) run on both formats before publication.
 
-For all 80 faces, [assembly](../source/sebmono/build/assemble.py) creates CSS, the offline specimen and font checksums.
+For all 80 faces, [assembly](../source/sebmono/build/assemble.py) creates CSS, the offline comparison, the Pages directory and font checksums.
+Both comparison pages use the same template, scripts and feature metadata.
+Only the offline file embeds the font binaries.
+The site requests external fonts by content-hashed URLs and waits until reference rows approach the viewport.
+The two release ZIP files exclude the entire site and all references.
 [Publication](../source/sebmono/build/publication.py) stages files under a per-output lock and records enough information to roll back an interrupted replacement.
 The [release verifier](../source/sebmono/qa/verify.py) reconstructs the expected artifacts in memory without publishing them.
 See [build performance and recovery](performance.md) for the cache rules.

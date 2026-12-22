@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.parse import unquote
 from zipfile import ZipFile
 
-from sebmono.engine.version import SOURCE_VERSION, font_version
+from sebmono.engine.version import SOURCE_VERSION, font_revision, font_version
 from sebmono.paths import SOURCE
 from sebmono.release import package
 
@@ -18,6 +18,10 @@ from sebmono.release import package
 class TagTests(unittest.TestCase):
     def test_local_build_uses_source_version(self):
         self.assertEqual(font_version(None, "2.3.4"), "2.3.4")
+
+    def test_numeric_revision_matches_decimal_prefix_of_name_id_5(self):
+        for version, number in (("1.0.0", 1.0), ("1.1.0", 1.1), ("10.12.345", 10.12)):
+            self.assertEqual(font_revision(version), number)
 
     def test_numeric_tag(self):
         for version in ("0.0.0", "1.0.0", "10.12.345"):

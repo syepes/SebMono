@@ -15,6 +15,9 @@ Both forms resolve relative arguments inside `source/`.
 | --- | --- |
 | `build` | Compile changed faces and package the complete set (use `--clean` to force recompilation). |
 | `install` | Build and install the desktop fonts for this account or all users. |
+| `list` | Show installed files, aliases, versions and ownership in both scopes. |
+| `doctor` | Inspect selected files, missing characters, shaping and optional WezTerm measurements. |
+| `uninstall` | Remove unchanged managed TTFs in one scope. |
 | `studio` | Start the local Fontra editor on 127.0.0.1 and preview changes (default `--port 8790`). |
 | `export` | Write editable UFO and designspace files to a fresh `--out` directory. |
 | `inspect` | Show a glyph's source, metrics and optional shaping results. |
@@ -25,7 +28,7 @@ Both forms resolve relative arguments inside `source/`.
 
 ## Install desktop fonts
 
-From the repository root, run the same command on macOS and Linux.
+From the repository root, run the same command on macOS, Linux and Windows.
 Use the [build prerequisites](README.md) and install Fontconfig on Linux.
 
 ```sh
@@ -47,16 +50,41 @@ It leaves WOFF2 and comparison fonts in the checkout.
 Every mode installs missing styles and leaves identical files untouched.
 The installer compares file contents, so `--update` also applies changes within the same font version.
 Run uv as your regular user.
-For a system install, the command uses `sudo` for operations that require administrator privileges.
+On macOS and Linux, the command uses `sudo` for privileged filesystem operations during system installs.
+Use an elevated Windows terminal only for a system install.
+Windows registers faces under the matching user or machine Fonts key and sends WM_FONTCHANGE.
 
 | Platform | Current user | All users |
 | --- | --- | --- |
 | [macOS](https://support.apple.com/en-euro/guide/font-book/fntbk1004/mac) | `~/Library/Fonts/` | `/Library/Fonts/` |
+| Windows | `%LOCALAPPDATA%\Microsoft\Windows\Fonts` | `%WINDIR%\Fonts` |
 | Linux | `$XDG_DATA_HOME/fonts/` or `~/.local/share/fonts/` | `/usr/local/share/fonts/` |
 
 Linux uses the [XDG default](https://specifications.freedesktop.org/basedir/latest/) when `XDG_DATA_HOME` is missing, empty or relative.
 After copying fonts, the command refreshes the destination with [fc-cache](https://man.archlinux.org/man/fontconfig/fc-cache.1).
 If that step fails, the fonts are installed and the error gives the command to retry.
+
+### Select, list and remove fonts
+
+`install`, `list` and `uninstall` accept the [same face filters](#select-faces-and-outputs).
+The local installer builds the full release, then copies the selection.
+`--from-release` skips compilation and verifies the latest official TTF ZIP against its published SHA-256 manifest, expected paths, face names and version.
+The checksum and ZIP come from the same GitHub release.
+Dry runs can build or download files and leave the installation unchanged.
+
+```sh
+uv run --locked --directory source sebmono install --family Micro --style Regular --dry-run
+uv run --locked --directory source sebmono install --family Nano --edition Code --from-release
+uv run --locked --directory source sebmono list --json
+uv run --locked --directory source sebmono uninstall --family Nano --edition Code --dry-run
+```
+
+The installer tracks newly installed TTFs in `.sebmono-installed.json` in the destination directory.
+It protects changed managed files and leaves manual installations outside its removal list, including recognized manual files upgraded with `--update`.
+Removal defaults to the current user.
+With no filters it targets all unchanged managed faces in that scope.
+Use `--system` to select the system receipt.
+See [distribution](features.md#distribution) for packaging.
 
 ### Troubleshooting
 
@@ -182,7 +210,7 @@ swift source/tests/integration/check_coretext.swift build/TTF "$reference/build/
 
 ## Review a comparison
 
-Open [Compare.html](../Compare.html) to review both editions alongside six references, including [OpenMono](https://github.com/anomalyco/openmono) Regular and ExtraCondensed and [Intel One Mono](https://github.com/intel/intel-one-mono) Regular.
+Open [Compare.html](../Compare.html) to review both editions alongside eleven references, including [OpenMono](https://github.com/anomalyco/openmono) Regular and ExtraCondensed and [Intel One Mono](https://github.com/intel/intel-one-mono) Regular.
 The [baseline](../.agents/skills/sebmono-compare/references/baseline.md) compares column counts at fixed sizes and equal lowercase height.
 The command also checks mapping counts, operator shaping and input hashes.
 Review a hash change separately from a change in metrics or shaping.
@@ -210,37 +238,62 @@ Keep the source and wheel together when updating it.
 
 ## Publish a GitHub release
 
-The [font workflow](../.github/workflows/release.yml) checks the uv lockfile, Python syntax and packaging tests on pushes to `main`.
-Only a newly pushed tag matching `vMAJOR.MINOR.PATCH` starts a release build.
-Each part must contain only digits.
-The workflow ignores tag updates, deletions, incomplete versions and prerelease suffixes.
+Stage the changes you want to ship, including the generated [changelog](../CHANGELOG.md) with a nonempty list under `Unreleased`.
+From the repository root, set the next version once and preview the staged files and release updates.
 
-1. Set `project.version` in [pyproject.toml](../source/pyproject.toml) and run `uv lock --directory source` if the version changed.
-2. [Verify the build](#verify-the-build) and commit the source and lockfile together.
-3. Tag the reviewed commit and push that specific tag.
-   For version `1.0.0` on a remote named `origin`, run the following commands.
+```sh
+version=1.1.0
+uv run --locked --directory source sebmono release "$version" --dry-run
+```
 
-   ```sh
-   git tag -a v1.0.0 -m "SebMono 1.0.0"
-   git push origin refs/tags/v1.0.0
-   ```
+Use three decimal components without a leading `v`, leading zeros or a prerelease suffix.
+The major component must fit the OpenType signed 16.16 field (maximum 32767).
+The preview checks for conflicts without building, writing files or changing Git.
+Add `--publish` to the preview to check the branch and remote tag too.
 
-The workflow checks the tag against the tagged source version before installing build dependencies.
-It passes the tag to the compiler as `SEBMONO_RELEASE_TAG`.
-For `v1.0.0`, the [version resolver](../source/sebmono/engine/version.py) strips the leading `v` and returns `1.0.0`.
-Both TTF and WOFF2 store `Version 1.0.0` in OpenType name ID 5 and include `1.0.0` in the unique identifier (name ID 3).
-The numeric `head.fontRevision` is derived from the same version.
+### Prepare locally
 
-The workflow builds all faces from scratch, runs the Python and Rust tests, then verifies the version records and packages the fonts.
-Only the release publishing job can write repository contents.
-It checks the ZIP hashes and confirms that the tag still points to the built commit before creating a release with generated notes.
+```sh
+uv run --locked --directory source sebmono release "$version"
+git diff --stat
+```
+
+The command builds a snapshot of the Git staging area in a temporary directory.
+It updates [project.version](../source/pyproject.toml), refreshes the uv lock without changing dependencies and updates the README heading.
+It moves the pending entries to a dated changelog section with downloads and comparison links.
+It rebuilds all 80 styles in TTF and WOFF2, verifies metadata, checksums and rendering, and refreshes the comparison pages and [measured baseline](../.agents/skills/sebmono-compare/references/baseline.md).
+Review and stage intentional metric or reference changes [before preparation](#review-a-comparison).
+
+After validation, the command replaces the release files locally and leaves the Git index unchanged.
+You can repeat the command for the same version without duplicating entries or changing the release date.
+If an unstaged edit conflicts with a release file, stage it for inclusion or set it aside before retrying.
+Review the changes and run the [quality checks](quality.md) before publishing.
+
+### Publish from main
+
+```sh
+uv run --locked --directory source sebmono release "$version" --publish
+```
+
+This command repeats preparation and commits the staged work plus the generated release files.
+Untracked files and unstaged edits stay local, including edits to partially staged source files.
+The CLI checks the committed tree against the verified snapshot, creates an annotated `vMAJOR.MINOR.PATCH` tag and pushes the commit and tag together to `origin`.
+If the push fails, inspect the remote before retrying the push with the retained local commit and tag.
+
+The [font workflow](../.github/workflows/release.yml) runs lightweight validation on pushes to `main`.
+Only a newly created version tag starts a release build.
+The workflow matches the tag to the source version and passes it to the compiler as `SEBMONO_RELEASE_TAG`.
+OpenType name IDs 3 and 5 contain the full version, including the patch.
+The numeric `head.fontRevision` matches the leading decimal number in name ID 5, as checked by FontBakery.
+Use the full version for release ordering because the decimal field alone cannot distinguish patch releases or trailing zeros.
+GitHub Actions rebuilds and tests the fonts, verifies the archives and publishes the matching tagged changelog section as release notes.
 An existing release or draft blocks publication.
 If an upload fails, inspect GitHub Releases for a partial draft before retrying.
 
-| Asset for `v1.0.0` | Contents |
+| Asset | Contents |
 | --- | --- |
-| `SebMono-v1.0.0-TTF.zip` | 80 desktop fonts grouped by family and `OFL.txt` |
-| `SebMono-v1.0.0-WOFF2.zip` | 80 web fonts grouped by family, `seb-mono.css` and `OFL.txt` |
+| `SebMono-vMAJOR.MINOR.PATCH-TTF.zip` | 80 desktop fonts grouped by family and `OFL.txt` |
+| `SebMono-vMAJOR.MINOR.PATCH-WOFF2.zip` | 80 web fonts grouped by family, `seb-mono.css` and `OFL.txt` |
 | `SHA256SUMS.txt` | SHA-256 hashes of both ZIP files |
 
 Keep the extracted stylesheet beside the five family folders so its relative URLs resolve.
@@ -249,7 +302,7 @@ The local `build/SHA256SUMS.txt` covers the individual font files.
 
 ### Live font comparison
 
-The tag build copies the verified `Compare.html` to `index.html` and uploads that file alone as a GitHub Pages artifact.
+The tag build verifies the standalone comparison and uploads the complete `build/site/` directory as its GitHub Pages artifact.
 After the release is published, the Pages job checks that its tag still matches the latest release before updating the [live comparison](https://syepes.github.io/SebMono/).
 Pushes to `main` and failed releases leave the site unchanged.
 

@@ -43,7 +43,7 @@ jobs:
           persist-credentials: false
       - name: Match tag to source version before installing dependencies
         working-directory: source
-        run: python3 -m sebmono.release "$SEBMONO_RELEASE_TAG"
+        run: python3 -m sebmono.release "$SEBMONO_RELEASE_TAG" --notes "$RUNNER_TEMP/assets/RELEASE.md"
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "0.14.0"
@@ -55,9 +55,18 @@ jobs:
         run: |
           uv run --locked --directory source python -m unittest discover -s tests
           cargo test --locked --manifest-path source/crates/geometry/Cargo.toml
+      - name: Check raster samples, terminal geometry and the universal font profile
+        run: |
+          uv run --locked --directory source python -m sebmono.qa.visual
+          python3 source/tests/fontbakery_check.py
+      - name: Check both comparison outputs in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund --ignore-scripts playwright-core@1.66.1
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node source/tests/browser.cjs
       - name: Verify fonts and package release assets
         run: |
           uv run --locked --directory source sebmono verify
+          uv run --locked --directory source sebmono compare --check
           uv run --locked --directory source python -m sebmono.release "$SEBMONO_RELEASE_TAG" --output "$RUNNER_TEMP/assets"
       - uses: actions/upload-artifact@v7
         id: upload
@@ -67,14 +76,13 @@ jobs:
             ${{ runner.temp }}/assets/SebMono-${{ github.ref_name }}-TTF.zip
             ${{ runner.temp }}/assets/SebMono-${{ github.ref_name }}-WOFF2.zip
             ${{ runner.temp }}/assets/SHA256SUMS.txt
+            ${{ runner.temp }}/assets/RELEASE.md
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
-      - name: Stage only the verified comparison for Pages
-        run: install -Dm644 Compare.html "$RUNNER_TEMP/site/index.html"
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: ${{ runner.temp }}/site
+          path: build/site
 
   publish:
     needs: build
@@ -91,6 +99,7 @@ jobs:
       - name: Check both archives against the release manifest
         shell: bash
         run: |
+          test -s RELEASE.md
           sha256sum "SebMono-$GITHUB_REF_NAME-TTF.zip" "SebMono-$GITHUB_REF_NAME-WOFF2.zip" |
             diff -u SHA256SUMS.txt -
       - name: Publish the verified assets
@@ -111,7 +120,7 @@ jobs:
             echo "::error::$tag moved from $GITHUB_SHA to $commit."
             exit 1
           fi
-          if ! gh release create "$tag" --repo "$repo" --verify-tag --generate-notes \
+          if ! gh release create "$tag" --repo "$repo" --verify-tag --notes-file RELEASE.md \
               --title "SebMono $tag" "SebMono-$tag-TTF.zip" "SebMono-$tag-WOFF2.zip" SHA256SUMS.txt; then
             echo "::error::Publication failed. Check GitHub Releases for a draft of $tag before retrying."
             gh release view "$tag" --repo "$repo" --json isDraft,url \

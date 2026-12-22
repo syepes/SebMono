@@ -35,17 +35,26 @@
           <form id="select">
             <input
               id="glyph"
+              list="suggestions"
               aria-label="Character or glyph name"
               value="0"
               autocomplete="off"
             /><button>Show</button>
           </form>
+          <datalist id="suggestions"></datalist>
           <small id="name">zero</small>
         </section>
         <section id="controls">
           <h2>Adjust outline</h2>
           <div id="sliders"></div>
           <button id="reset">Reset sliders</button>
+          <label
+            >Experiment
+            <select id="experiments">
+              <option value="">Saved here</option>
+            </select></label
+          >
+          <button id="remember">Save experiment</button>
         </section>
         <section>
           <h2>Apply to</h2>
@@ -77,7 +86,11 @@
     </main>
     <footer>
       <div class="row">
-        <h2>Last build</h2>
+        <h2>Live text</h2>
+        <select aria-label="Preview feature" id="feature">
+          <option value="">Default</option>
+          <option value="off">No ligatures</option>
+        </select>
         <label
           >Pixels
           <input type="range" min="11" max="22" value="14" id="size" /><output
@@ -88,6 +101,7 @@
         <button id="theme">Light sample</button>
         <input
           id="sample"
+          maxlength="180"
           aria-label="Code sample"
           value="if (O0 != l1I &amp;&amp; a.g &gt;= 0) return x =&gt; f(x);   │─┘  é æ"
         />

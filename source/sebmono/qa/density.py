@@ -3,6 +3,7 @@
 from fontTools.ttLib import TTFont
 import uharfbuzz as hb
 
+from sebmono.engine.extensions import EXTRA, SYMBOLS
 from sebmono.engine.metadata import require
 from sebmono.engine.model import FACES
 from sebmono.qa.shaping import OPERATORS, shape
@@ -29,10 +30,23 @@ def metrics(font):
 
 def compare_fonts(before, after, label):
     require(metrics(before) == metrics(after), f"{label}: line metrics changed")
-    require(before.getBestCmap() == after.getBestCmap(), f"{label}: mapping changed")
+    old, new = before.getBestCmap(), after.getBestCmap()
+    require(
+        old == new
+        or (
+            old is not None
+            and (old | {cp: name for name, cp in SYMBOLS.items()}) == new
+        ),
+        f"{label}: mapping changed",
+    )
     widths = {g: w for g, (w, _) in before["hmtx"].metrics.items()}
     require(
-        widths == {g: w for g, (w, _) in after["hmtx"].metrics.items()},
+        widths
+        == {
+            g: w
+            for g, (w, _) in after["hmtx"].metrics.items()
+            if g in widths or g not in EXTRA
+        },
         f"{label}: glyph advances changed",
     )
 

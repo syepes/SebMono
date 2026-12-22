@@ -42,7 +42,7 @@ class LocationTests(unittest.TestCase):
                     )
 
     def test_unsupported_platform(self):
-        with patch.object(sys, "platform", "win32"), self.assertRaises(ValueError):
+        with patch.object(sys, "platform", "other"), self.assertRaises(ValueError):
             install.locations()
 
 
@@ -223,3 +223,107 @@ class InstallTests(unittest.TestCase):
             ):
                 self.invoke()
         self.assertEqual(len(list(self.user.glob("*.ttf"))), 80)
+
+    def test_scoped_removal_and_modified_files(self):
+        opts = ["--family", "Nano", "--edition", "Code", "--style", "Regular"]
+        self.assertIn("1 planned", self.invoke(*opts, "--dry-run"))
+        self.assertEqual(list(self.user.iterdir()), [])
+        self.assertIn("1 installed", self.invoke(*opts))
+        target = self.user / "SebMonoNanoCode-Regular.ttf"
+        original = target.read_bytes()
+
+        def uninstall(*extra):
+            with redirect_stdout(StringIO()):
+                cli.dispatch(cli.parser().parse_args(["uninstall", *opts, *extra]))
+
+        uninstall("--dry-run")
+        self.assertEqual(target.read_bytes(), original)
+        target.write_bytes(original + b"modification")
+        with self.assertRaisesRegex(ValueError, "modified"):
+            self.invoke(*opts, "--update")
+        uninstall()
+        self.assertTrue(target.exists())
+        target.write_bytes(original)
+        uninstall()
+        self.assertFalse(target.exists())
+        target.write_bytes(original)
+        uninstall()
+        self.assertTrue(target.exists())
+
+    def test_release_install_and_rejection(self):
+        from sebmono import distribution, release
+
+        out = self.root / "assets"
+        build = self.root / "build"
+        (build / "OFL.txt").write_text("OFL")
+        (build / "WOFF2").mkdir()
+        (build / "WOFF2/seb-mono.css").touch()
+        release.package(build, out, "v1.0.0", dict(TTF=self.sources, WOFF2=[]))
+
+        def get(url, limit):
+            if url.endswith("/latest"):
+                return b'{"tag_name":"v1.0.0"}'
+            return (out / url.split("/")[-1]).read_bytes()
+
+        with patch.object(distribution, "download", side_effect=get):
+            self.assertIn(
+                "8 installed",
+                self.invoke(
+                    "--from-release", "--family", "Slim", "--edition", "Standard"
+                ),
+            )
+            self.build.assert_not_called()
+            (out / "SHA256SUMS.txt").write_text("bad")
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                self.invoke("--from-release")
+        self.assertEqual(len(list(self.user.glob("*.ttf"))), 8)
+
+    def test_windows_scopes_and_registry_rollback(self):
+        with (
+            patch.object(sys, "platform", "win32"),
+            patch("sebmono.windows.register", side_effect=PermissionError()),
+        ):
+            with self.assertRaises(PermissionError):
+                self.invoke("--family", "Nano", "--style", "Regular")
+            self.assertFalse(list(self.user.glob("*.ttf")))
+            self.assertFalse((self.user / install.RECEIPT).exists())
+
+    def test_windows_registry_values_and_notifications(self):
+        import ctypes
+        from contextlib import nullcontext
+        from unittest.mock import MagicMock
+        from sebmono.windows import register
+
+        registry = MagicMock()
+        registry.CreateKeyEx.return_value = nullcontext("fonts")
+        registry.QueryValueEx.side_effect = FileNotFoundError
+        user32 = MagicMock()
+        with (
+            patch.dict(sys.modules, winreg=registry),
+            patch.object(ctypes, "windll", create=True) as libs,
+        ):
+            libs.user32 = user32
+            for system, directory in ((True, self.system), (False, self.user)):
+                source = self.sources[0]
+                target = directory / source.name
+                value = target.name if system else str(target)
+                name = target.stem + " (TrueType)"
+                registry.QueryValueEx.side_effect = FileNotFoundError
+                register([install.Change(source, target, "digest", None)], system)
+                registry.SetValueEx.assert_called_with(
+                    "fonts", name, 0, registry.REG_SZ, value
+                )
+                hive = (
+                    registry.HKEY_LOCAL_MACHINE
+                    if system
+                    else registry.HKEY_CURRENT_USER
+                )
+                self.assertIs(registry.CreateKeyEx.call_args.args[0], hive)
+                registry.QueryValueEx.side_effect = None
+                registry.QueryValueEx.return_value = (value, registry.REG_SZ)
+                register([install.Change(None, target, None, "digest")], system)
+                registry.DeleteValue.assert_called_with("fonts", name)
+                registry.QueryValueEx.return_value = ("another.ttf", registry.REG_SZ)
+                with self.assertRaisesRegex(ValueError, "registration"):
+                    register([install.Change(source, target, "digest", None)], system)
+            self.assertEqual(user32.SendMessageTimeoutW.call_count, 4)

@@ -19,7 +19,7 @@ Start at 16 px with Regular upright, then check italics, heavier weights and bot
 | `│└─┐█` | Continuous box edges and aligned columns |
 | `-> && != ===` | Literal operators in Standard and optional joins in Code with the same cursor positions |
 
-Each face maps 7,730 Unicode characters.
+Each face maps 7,746 Unicode characters.
 The engine also stores internal glyphs, components, accent positioning and substitution rules.
 Review the [shaping checks](../source/sebmono/qa/shaping.py) when editing operators or marks.
 
@@ -38,7 +38,7 @@ The original cell width and line spacing stay fixed for every family.
 | Comfortable | 78 | 64 | 515 |
 
 Measure the left stroke halfway up the upright `o` in font units.
-The [before and after proof](readability.png) shows the original build on the left and the revised build on the right.
+The [readability proof](readability.png) stacks the reference above the candidate at a shared left edge.
 View the image at its native resolution to judge the smallest sizes.
 
 - Set `strokeReduction` in [parameters.json](../source/design/parameters.json) for one family at a time.
@@ -67,14 +67,20 @@ Open [Design Studio](http://127.0.0.1:8790/studio) while the local server is run
 For a first edit, try **Nano**, **Regular**, **Code** and the character `0`.
 
 1. Select the family, style and edition, then choose **Open face**.
-2. Enter a character such as `0` or a production name such as `ampersand.join-r`, then choose **Show**.
-3. Move existing quadratic points in Fontra or adjust the width, height, slant and position sliders.
+2. Search by character, Unicode name, value such as `U+0061` or glyph name such as `alt.cv04`, then choose **Show**.
+3. Move existing quadratic points in Fontra or adjust the width, height, slant, position and stroke sliders.
+   Stroke works on simple contours and accepts changes from -16 to +16 units.
    Fontra saves its working UFO under `source/studio-work/`.
    Keep the Studio glyph field on the glyph being edited.
 4. Choose one face, the matching Standard and Code pair, the entire family or all families (1, 2, 16 or 80 faces).
    Choose **Preview draft** after the editor finishes saving.
    The five outlines show the selected style across widths.
-   The text strip displays the last compiled fonts at the chosen pixel size.
+   The vertical previews report left and right bearings in font units and ink area as a percentage of one cell by one em.
+   Live text uses the last build for shaping and the current design for outlines.
+   Choose a feature to inspect alternate glyphs or operator groups on a Code face.
+   When testing `cv04`, edit `alt.cv04` to see changes to the substituted letter.
+   **Save experiment** keeps the slider values, scope, glyph, sample and feature in local browser storage for this face and revision.
+   Fontra point edits remain in the working UFO.
 5. Check the target count and conflicts before **Save to design**.
    A change to a component also affects glyphs that reference it.
    The first save creates `source/design/edits.json`.
@@ -98,6 +104,9 @@ After external design changes, reopen the face and preview again before saving.
 
 | File | Role |
 | --- | --- |
+| [features.json](../source/design/features.json) | Character variants, presets and operator groups |
+| [operators.json](../source/design/operators.json) | Per-cell replacements for selected Code tokens |
+| [extensions.py](../source/sebmono/engine/extensions.py) | Procedural one-cell arrows, symbols and alternate outlines |
 | [parameters.json](../source/design/parameters.json) | Shared transforms, family overrides and glyph overrides |
 | [model.py](../source/sebmono/engine/model.py) and [Rust geometry](../source/crates/geometry/src/lib.rs) | Weight selection, compatible interpolation, deformation and saved adjustments |
 | [masters](../source/design/masters/) | Gzipped JSON for five widths and two slopes, with base coordinates and weight deltas |
