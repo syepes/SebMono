@@ -1,6 +1,8 @@
 name: release
 
 on:
+  # One-time launch of the existing v1.0.0 comparison.
+  workflow_dispatch:
   push:
     branches: [main]
     tags: ["v[0-9]+.[0-9]+.[0-9]+"]
@@ -10,7 +12,7 @@ permissions:
 
 jobs:
   validate:
-    if: github.ref == 'refs/heads/main' && !github.event.deleted
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.deleted
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -70,6 +72,29 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
+      - name: Stage only the verified comparison for Pages
+        run: install -Dm644 Compare.html "$RUNNER_TEMP/site/index.html"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
+
+  bootstrap:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/v1.0.0
+          persist-credentials: false
+      - name: Stage the published v1.0.0 comparison
+        run: |
+          test "$(git rev-parse HEAD)" = 98bf20fdf50d378ebbec43c9a95fc0034229c964
+          echo 'f3bb2fb2987a6233c55c4f7fecba893c2d9979264ba548eb6fe6100f48bc4da9  Compare.html' | sha256sum --check
+          install -Dm644 Compare.html "$RUNNER_TEMP/site/index.html"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
 
   publish:
     needs: build
@@ -113,3 +138,32 @@ jobs:
               --jq 'select(.isDraft) | "::warning::Unpublished draft at " + .url'
             exit 1
           fi
+
+  pages:
+    needs: [publish, bootstrap]
+    if: >-
+      !cancelled() &&
+      (needs.publish.result == 'success' || needs.bootstrap.result == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency: github-pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Confirm this is still the latest published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && 'v1.0.0' || github.ref_name }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          if [[ "$latest" != "$RELEASE_TAG" ]]; then
+            echo "::error::The latest release is $latest. Skipping deployment of $RELEASE_TAG."
+            exit 1
+          fi
+      - uses: actions/deploy-pages@v5
+        id: deploy
