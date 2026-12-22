@@ -1,6 +1,14 @@
 [project]
 name = "sebmono"
 version = "1.0.0"
+authors = [{ name = "Sebastian YEPES" }]
+license = "Apache-2.0 AND GPL-3.0-only"
+license-files = [
+  "LICENSE.md",
+  "crates/geometry/LICENSE-APACHE",
+  "vendor/fontra/FONTRA-LICENSE.txt",
+  "design/OFL.txt",
+]
 requires-python = ">=3.11"
 dependencies = [
   "aiohttp>=3.14.5",

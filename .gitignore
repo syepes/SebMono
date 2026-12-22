@@ -30,5 +30,8 @@ htmlcov/
 !/source/vendor/fontra/*.whl
 !/source/vendor/fontra/*.tar.gz
 
-# macOS
+# OS
+**/.DS_Store
 .DS_Store
+*.swp
+*~

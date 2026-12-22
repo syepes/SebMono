@@ -1,5 +1,7 @@
 # SebMono build performance
 
+[Developer quick start](README.md) · [Build pipeline](architecture.md#from-outlines-to-a-release) · [Development](development.md)
+
 ## Measured runs
 
 These are historical measurements from before the package reorganization on a 12-core macOS machine using Python 3.14 and the locked dependencies.
@@ -36,8 +38,8 @@ uv run --locked --directory source sebmono audit .cache/independent --out .cache
 
 ## Invalidation and recovery
 
-[The build cache](../sebmono/build/cache.py) fingerprints the source inputs for each face.
-Changes to the shared model, geometry, dependency locks, naming, Unicode map or shared parameters invalidate every face.
+[The build cache](../source/sebmono/build/cache.py) fingerprints the source inputs for each face.
+Changes to the shared model, geometry, dependency locks, naming, [font license](../source/design/OFL.txt), Unicode map or shared parameters invalidate every face.
 Family settings affect both editions and slopes of that width.
 Master and inventory files affect their width and slope.
 Layout changes affect the corresponding face and `code.fea` affects Code faces.
@@ -47,9 +49,9 @@ A missing or altered TTF or WOFF2 causes both encodings of that face to be rebui
 A scoped build also repairs stale faces already present in the selected output's manifest.
 Use a fresh `--out` for an isolated experiment.
 The complete set receives the stylesheet, specimen and font checksum manifest.
-Changes to [comparison inputs](../comparison/) can regenerate the package without recompiling outlines.
+Changes to [comparison inputs](../source/comparison/) can regenerate the package without recompiling outlines.
 
-[The publication module](../sebmono/build/publication.py) serializes writers with a per-output lock.
+[The publication module](../source/sebmono/build/publication.py) serializes writers with a per-output lock.
 It stages files, records backups in `.sebmono/pending/` and replaces outputs only after the build succeeds.
 After an interruption, rerun the same command to recover the previous complete set before publication.
 Preserve the journal until recovery is complete.

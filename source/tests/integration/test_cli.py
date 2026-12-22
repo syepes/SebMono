@@ -18,6 +18,7 @@ class CommandTests(unittest.TestCase):
     def test_help(self):
         for command in (
             "build",
+            "install",
             "studio",
             "verify",
             "inspect",

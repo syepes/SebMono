@@ -4,6 +4,7 @@ import plistlib
 
 from fontTools.designspaceLib import DesignSpaceDocument
 
+from sebmono.engine.metadata import NAMING
 from sebmono.engine.model import CMAP
 
 ATTRS = ("xScale", "xyScale", "yxScale", "yScale", "xOffset", "yOffset")
@@ -69,6 +70,11 @@ def export(model, directory):
         dict(
             familyName="SebMono " + face.family,
             styleName=face.style + (" Code" if face.code else ""),
+            copyright=NAMING["copyright"],
+            openTypeNameDesigner=NAMING["designer"],
+            openTypeNameManufacturer=NAMING["manufacturer"],
+            openTypeNameLicense=NAMING["license"],
+            openTypeNameLicenseURL=NAMING["license_url"],
             unitsPerEm=1000,
             ascender=940,
             descender=-200,

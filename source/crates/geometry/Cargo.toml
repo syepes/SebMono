@@ -1,6 +1,8 @@
 [package]
 name = "sebmono-geometry"
 version = "1.0.0"
+authors = ["Sebastian YEPES"]
+license = "Apache-2.0"
 edition = "2021"
 [lib]
 name = "sebmono_geometry"

@@ -1,4 +1,4 @@
-"""Build, edit and check SebMono from the source checkout."""
+"""Build, install, edit and check SebMono from the source checkout."""
 
 import argparse
 import json
@@ -33,6 +33,23 @@ def parser():
     build.add_argument("--jobs", type=int, help="Maximum concurrent compiler processes")
     build.add_argument(
         "--clean", action="store_true", help="Rebuild selected faces even if unchanged"
+    )
+
+    install = commands.add_parser(
+        "install",
+        help="Build and install all desktop styles on macOS or Linux",
+        allow_abbrev=False,
+    )
+    install.set_defaults(build_args=build.parse_args([]))
+    install.add_argument(
+        "--system",
+        action="store_true",
+        help="Install for all users (requires administrator access)",
+    )
+    install.add_argument(
+        "--update",
+        action="store_true",
+        help="Replace changed SebMono fonts in the selected scope",
     )
 
     export = commands.add_parser(
@@ -100,6 +117,10 @@ def dispatch(args):
                 pipeline.run(args)
             else:
                 pipeline.export_sources(args)
+        case "install":
+            from sebmono.install import install
+
+            install(args.build_args, system=args.system, update=args.update)
         case "studio":
             from sebmono.studio.server import serve
 

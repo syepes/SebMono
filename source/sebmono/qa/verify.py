@@ -7,12 +7,17 @@ from fontTools.ttLib import TTFont
 from sebmono.build import assemble
 from sebmono.engine import metadata
 from sebmono.engine.model import CMAP
+from sebmono.paths import DESIGN
 from sebmono.qa import shaping
 
 
 def verify(root: Path, stem: str | None = None) -> None:
     expected_cmap = {cp: n for n, cp in CMAP.items()}
     if not stem:
+        metadata.require(
+            (root / "build/OFL.txt").read_bytes() == (DESIGN / "OFL.txt").read_bytes(),
+            "Release license differs from the design license",
+        )
         for form in ("TTF", "WOFF2"):
             assemble.release_files(root / "build", form)
     grids = {

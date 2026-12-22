@@ -1,5 +1,6 @@
 """Exercise menu naming, packaging, lock isolation and rollback."""
 
+import plistlib
 import subprocess
 import sys
 import tempfile
@@ -9,13 +10,33 @@ from unittest.mock import patch
 
 from fontTools.ttLib import TTFont, newTable
 
-from sebmono import locking
-from sebmono.build import assemble, publication
+from sebmono import cli, locking
+from sebmono.build import assemble, pipeline, publication
 from sebmono.engine import metadata
-from sebmono.paths import ROOT, SOURCE
+from sebmono.paths import DESIGN, ROOT, SOURCE
 
 
 class FamilyTests(unittest.TestCase):
+    def test_license_replaces_original_records_on_both_platforms(self):
+        font = TTFont()
+        names = font["name"] = newTable("name")
+        font["OS/2"] = newTable("OS/2")
+        font["OS/2"].fsSelection = 0
+        license_text = (DESIGN / "OFL.txt").read_text()
+        expected = {
+            0: "\n".join(license_text.splitlines()[:2]),
+            8: "Sebastian YEPES",
+            9: "Sebastian YEPES",
+            13: license_text,
+            14: "https://openfontlicense.org/",
+        }
+        for platform in ((1, 0, 0), (3, 1, 1033)):
+            for name_id in expected:
+                names.setName("old", name_id, *platform)
+        metadata.name_face(font, "SebMono Nano", "Regular", False)
+        for record in names.names:
+            self.assertEqual(record.toUnicode(), expected[record.nameID])
+
     def test_grouped_names_and_paths(self):
         pairs = metadata.family_pairs()
         self.assertEqual(len(pairs), 5)
@@ -83,6 +104,45 @@ class TemporaryRoot(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name).resolve()
+
+
+class ExportTests(TemporaryRoot):
+    def export_args(self):
+        return cli.parser().parse_args(
+            [
+                "export",
+                "--out",
+                str(self.root),
+                "--family",
+                "Nano",
+                "--style",
+                "Regular",
+                "--edition",
+                "Code",
+            ]
+        )
+
+    def test_export_carries_the_font_license(self):
+        license_path = self.root / "OFL.txt"
+        ofl = (DESIGN / "OFL.txt").read_text()
+        pipeline.export_sources(self.export_args())
+        self.assertEqual(license_path.read_text(), ofl)
+        info = plistlib.loads(
+            (self.root / "SebMonoNanoCode-Regular.ufo/fontinfo.plist").read_bytes()
+        )
+        self.assertEqual(info["copyright"], "\n".join(ofl.splitlines()[:2]))
+        self.assertEqual(info["openTypeNameLicense"], ofl)
+        self.assertEqual(info["openTypeNameLicenseURL"], "https://openfontlicense.org/")
+        for key in ("openTypeNameDesigner", "openTypeNameManufacturer"):
+            self.assertEqual(info[key], "Sebastian YEPES")
+
+    def test_export_preserves_an_unrelated_license(self):
+        license_path = self.root / "OFL.txt"
+        license_path.write_text("existing license")
+        with self.assertRaisesRegex(ValueError, "Different license"):
+            pipeline.export_sources(self.export_args())
+        self.assertEqual(license_path.read_text(), "existing license")
+        self.assertFalse(list(self.root.glob("*.ufo")))
 
 
 class PublicationTests(TemporaryRoot):

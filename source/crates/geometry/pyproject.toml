@@ -4,6 +4,9 @@ build-backend = "maturin"
 [project]
 name = "sebmono-geometry"
 version = "1.0.0"
+authors = [{ name = "Sebastian YEPES" }]
+license = "Apache-2.0"
+license-files = ["LICENSE-APACHE"]
 requires-python = ">=3.11"
 
 [tool.uv]
@@ -11,5 +14,6 @@ cache-keys = [
   { file = "pyproject.toml" },
   { file = "Cargo.toml" },
   { file = "Cargo.lock" },
+  { file = "LICENSE-APACHE" },
   { file = "src/**/*.rs" },
 ]

@@ -42,11 +42,13 @@ class CacheTests(unittest.TestCase):
         alternate = fingerprints(self.params, [], "fontc")
         self.assertTrue(all(self.baseline[k] != alternate[k] for k in FACES))
 
-    def test_rust_geometry_invalidates_all_faces(self):
-        def changed_checksum(path):
-            if path == GEOMETRY / "src/lib.rs":
-                return "changed"
-            return checksum(path)
+    def test_shared_inputs_invalidate_all_faces(self):
+        for shared in (GEOMETRY / "src/lib.rs", DESIGN / "OFL.txt"):
 
-        with patch("sebmono.build.cache.checksum", changed_checksum):
-            self.assertEqual(self.changed(self.params, []), set(FACES))
+            def changed_checksum(path, target=shared):
+                return "changed" if path == target else checksum(path)
+
+            with self.subTest(shared=shared):
+                with patch("sebmono.build.cache.checksum", changed_checksum):
+                    self.assertEqual(self.changed(self.params, []), set(FACES))
+                self.assertEqual(self.changed(self.params, []), set())

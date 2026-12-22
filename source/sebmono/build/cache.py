@@ -27,6 +27,7 @@ def fingerprints(params, edits, backend="direct"):
         SOURCE / "uv.lock",
         SOURCE / "pyproject.toml",
         DESIGN / "naming.toml",
+        DESIGN / "OFL.txt",
         DESIGN / "unicode.json",
     ]
     if backend == "direct":

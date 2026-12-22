@@ -1,8 +1,11 @@
 """Loopback-only SebMono Design Studio with a bundled Fontra editor."""
 
 import asyncio
+import signal
+from concurrent.futures import ProcessPoolExecutor
 
 from aiohttp import web
+from fontra.core import subprocess as fontra_workers
 from fontra.core.server import FontraServer
 from fontra.filesystem.projectmanager import FileSystemProjectManager
 
@@ -102,4 +105,14 @@ def serve(port):
     )
     srv.setup()
     print(f"SebMono Studio  http://127.0.0.1:{port}/studio", flush=True)
-    srv.run(showLaunchBanner=False)
+    # Fontra lazily creates a shared executor without a worker initializer.
+    # Let aiohttp handle Ctrl+C and Fontra's shutdown hook stop the workers.
+    if fontra_workers._processPool is None:
+        fontra_workers._processPool = ProcessPoolExecutor(
+            initializer=signal.signal, initargs=(signal.SIGINT, signal.SIG_IGN)
+        )
+    try:
+        srv.run(showLaunchBanner=False)
+    finally:
+        # Also release the executor if startup fails before the hook runs.
+        fontra_workers.shutdownProcessPool()

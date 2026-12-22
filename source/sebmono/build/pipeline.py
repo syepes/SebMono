@@ -24,8 +24,18 @@ def select(args):
 
 
 def export_sources(args):
+    directory = args.out.resolve()
+    directory.mkdir(parents=True, exist_ok=True)
+    license_path = directory / "OFL.txt"
+    license_data = (DESIGN / "OFL.txt").read_bytes()
+    try:
+        with license_path.open("xb") as file:
+            file.write(license_data)
+    except FileExistsError:
+        if license_path.read_bytes() != license_data:
+            raise ValueError(f"Different license already exists at {license_path}")
     for face in select(args).values():
-        print(export(Model(face), args.out.resolve()))
+        print(export(Model(face), directory))
 
 
 def run(args):

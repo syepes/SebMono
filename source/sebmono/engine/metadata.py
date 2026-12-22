@@ -2,7 +2,7 @@
 
 import tomllib
 
-from sebmono.paths import SOURCE
+from sebmono.paths import DESIGN, SOURCE
 
 VERSION = tomllib.loads((SOURCE / "pyproject.toml").read_text())["project"]["version"]
 SIZES = {
@@ -16,8 +16,21 @@ WEIGHTS = {"Regular": 400, "Medium": 500, "SemiBold": 600, "Bold": 700}
 STYLES = set(WEIGHTS) | {
     "Italic" if weight == "Regular" else weight + "Italic" for weight in WEIGHTS
 }
-NAMING = tomllib.loads((SOURCE / "design/naming.toml").read_text())
-CREDITS = {0: "copyright", 8: "manufacturer", 9: "designer", 10: "description"}
+OFL = (DESIGN / "OFL.txt").read_text(encoding="utf-8")
+NAMING = tomllib.loads((DESIGN / "naming.toml").read_text())
+NAMING.update(
+    copyright=OFL.split("\n\n", 1)[0],
+    license=OFL,
+    license_url="https://openfontlicense.org/",
+)
+CREDITS = {
+    0: "copyright",
+    8: "manufacturer",
+    9: "designer",
+    10: "description",
+    13: "license",
+    14: "license_url",
+}
 major, minor, patch = map(int, VERSION.split("."))
 REVISION = major + (minor * 100 + patch) / 10000
 

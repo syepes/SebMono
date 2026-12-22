@@ -34,7 +34,7 @@ Keep advances fixed and check dependent marks, accents and punctuation.
 - Use [parameters.json](../../../source/design/parameters.json) for systematic transforms.
   Shared values apply first, then family and glyph overrides.
   Nano and Micro use `dotGain` for the period and upper colon dot.
-- For topology changes, follow the [master format](../../../source/docs/development.md#develop-the-design) and update all affected weight branches.
+- For topology changes, follow the [master format](../../../docs/design.md#master-format) and update all affected weight branches.
   Review [layout](../../../source/design/layout/) for anchors, mark placement and substitutions.
 - For a new operator, check both editions, the internal glyph inventory and [code.fea](../../../source/design/code.fea).
   Add a shaping case to [`shaping.OPERATORS`](../../../source/sebmono/qa/shaping.py) when the same cluster and cell invariants apply.
