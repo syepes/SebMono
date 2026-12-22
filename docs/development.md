@@ -232,7 +232,7 @@ Both TTF and WOFF2 store `Version 1.0.0` in OpenType name ID 5 and include `1.0.
 The numeric `head.fontRevision` is derived from the same version.
 
 The workflow builds all faces from scratch, runs the Python and Rust tests, then verifies the version records and packages the fonts.
-Only the publishing job has write access.
+Only the release publishing job can write repository contents.
 It checks the ZIP hashes and confirms that the tag still points to the built commit before creating a release with generated notes.
 An existing release or draft blocks publication.
 If an upload fails, inspect GitHub Releases for a partial draft before retrying.
@@ -246,6 +246,15 @@ If an upload fails, inspect GitHub Releases for a partial draft before retrying.
 Keep the extracted stylesheet beside the five family folders so its relative URLs resolve.
 To verify both downloads, place the three assets together and run `shasum -a 256 -c SHA256SUMS.txt` in that directory.
 The local `build/SHA256SUMS.txt` covers the individual font files.
+
+### Live font comparison
+
+The tag build copies the verified `Compare.html` to `index.html` and uploads that file alone as a GitHub Pages artifact.
+After the release is published, the Pages job checks that its tag still matches the latest release before updating the [live comparison](https://syepes.github.io/SebMono/).
+Pushes to `main` and failed releases leave the site unchanged.
+
+Keep the Pages source set to **GitHub Actions** and allow version tags to deploy to the `github-pages` environment.
+If deployment fails after publication, rerun the failed Pages job while its artifact is available.
 
 ## Licensing and distribution
 

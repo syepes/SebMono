@@ -5,8 +5,8 @@ Start with **SebMono Micro** at 13 pt in a terminal or 16 px in an editor.
 For long logs and narrow panes, **Nano** fits the most columns.
 For more space between letters, try **Comfortable**.
 
-Open [Compare.html](Compare.html) locally to try your own text offline and compare the five widths with six reference fonts.
-The page includes all the fonts it needs.
+**[Live font comparison](https://syepes.github.io/SebMono/)** lets you try your own text across all five widths and six reference fonts without installing anything.
+For offline use, open [Compare.html](Compare.html) from a local copy of the repository.
 
 ## Choose a width and style
 
@@ -21,7 +21,7 @@ The page includes all the fonts it needs.
 Column counts are estimates before pixel rounding.
 All widths share an x-height of 0.546 em and a capital height of 0.695 em.
 Open curves in `c` and `e` and a short top stroke on `l` help distinguish letters at small sizes.
-Try the **Prose** and **Readability** samples in [Compare.html](Compare.html) at 12 to 18 px.
+Try the **Prose** and **Readability** samples in the [live comparison](https://syepes.github.io/SebMono/) at 12 to 18 px.
 Combining marks take no extra space.
 
 Each family has **16 styles** across Regular, Medium, SemiBold and Bold, with matching italics and two editions.
