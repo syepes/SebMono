@@ -13,7 +13,8 @@ Paths in the table are relative to `source/`.
 
 | Location | Responsibility |
 | --- | --- |
-| [pyproject.toml](../source/pyproject.toml) and [uv.lock](../source/uv.lock) | Release version, CLI entry point and Python dependencies |
+| [pyproject.toml](../source/pyproject.toml) and [uv.lock](../source/uv.lock) | Source version, CLI entry point and Python dependencies |
+| [sebmono/engine/version.py](../source/sebmono/engine/version.py) and [sebmono/release.py](../source/sebmono/release.py) | Git tag validation, font version selection and release archives |
 | [sebmono/cli.py](../source/sebmono/cli.py), [paths.py](../source/sebmono/paths.py) and [locking.py](../source/sebmono/locking.py) | Command dispatch, checkout paths and locking |
 | [sebmono/engine/](../source/sebmono/engine/) and [crates/geometry/](../source/crates/geometry/) | Glyph model, transforms, scoped edits, naming and UFO export |
 | [design/](../source/design/) | Masters, parameters, saved edits, coverage, OpenType layout and naming |

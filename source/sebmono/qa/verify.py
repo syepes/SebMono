@@ -48,6 +48,8 @@ def verify(root: Path, stem: str | None = None) -> None:
                     names = font["name"]
                     label = metadata.style_label(style) + (" Code" if code else "")
                     expected = {
+                        3: f"{family} {label} {version}",
+                        5: f"Version {version}",
                         16: family,
                         17: label,
                         4: f"{family} {label}",
@@ -81,9 +83,7 @@ def verify(root: Path, stem: str | None = None) -> None:
                             f"Unexpected {field} in {path}",
                         )
                     metadata.require(
-                        font["name"].getDebugName(5) == f"Version {version}"
-                        and font["name"].getDebugName(3).endswith(f" {version}")
-                        and abs(font["head"].fontRevision - revision) <= 1 / 65536,
+                        abs(font["head"].fontRevision - revision) <= 1 / 65536,
                         f"Unexpected version in {path}",
                     )
                     metadata.require(

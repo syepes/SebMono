@@ -194,7 +194,8 @@ For an intentional baseline change, follow the [comparison procedure](../.agents
 
 Keep the design sources, saved edits, dependency lockfiles and bundled editor under version control.
 The [ignore rules](../.gitignore) exclude release fonts, Studio drafts, locks and tool caches.
-The release version comes from [pyproject.toml](../source/pyproject.toml).
+Local builds use `project.version` from [pyproject.toml](../source/pyproject.toml).
+[GitHub releases](#publish-a-github-release) use the version from the matching Git tag.
 
 The [Python lock](../source/uv.lock) and [Rust lock](../source/crates/geometry/Cargo.lock) pin reproducible dependency sets.
 Run `uv lock --upgrade --directory source` and `cargo update --manifest-path source/crates/geometry/Cargo.toml` when refreshing compatible versions.
@@ -206,6 +207,45 @@ To force a reinstall for troubleshooting, use `uv sync --locked --directory sour
 The bundled [Fontra revision](https://github.com/fontra/fontra/tree/c17f2a18473521dc6a20e59eba54595fdc06c537) includes its unmodified source archive, built wheel and [GPLv3 license](../source/vendor/fontra/FONTRA-LICENSE.txt) in [vendor](../source/vendor/fontra/).
 To rebuild the interface, unpack that archive and run `SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0+c17f2a1 uv build --wheel` from its extracted root with Node.js and npm available.
 Keep the source and wheel together when updating it.
+
+## Publish a GitHub release
+
+The [font workflow](../.github/workflows/release.yml) checks the uv lockfile, Python syntax and packaging tests on pushes to `main`.
+Only a newly pushed tag matching `vMAJOR.MINOR.PATCH` starts a release build.
+Each part must contain only digits.
+The workflow ignores tag updates, deletions, incomplete versions and prerelease suffixes.
+
+1. Set `project.version` in [pyproject.toml](../source/pyproject.toml) and run `uv lock --directory source` if the version changed.
+2. [Verify the build](#verify-the-build) and commit the source and lockfile together.
+3. Tag the reviewed commit and push that specific tag.
+   For version `1.0.0` on a remote named `origin`, run the following commands.
+
+   ```sh
+   git tag -a v1.0.0 -m "SebMono 1.0.0"
+   git push origin refs/tags/v1.0.0
+   ```
+
+The workflow checks the tag against the tagged source version before installing build dependencies.
+It passes the tag to the compiler as `SEBMONO_RELEASE_TAG`.
+For `v1.0.0`, the [version resolver](../source/sebmono/engine/version.py) strips the leading `v` and returns `1.0.0`.
+Both TTF and WOFF2 store `Version 1.0.0` in OpenType name ID 5 and include `1.0.0` in the unique identifier (name ID 3).
+The numeric `head.fontRevision` is derived from the same version.
+
+The workflow builds all faces from scratch, runs the Python and Rust tests, then verifies the version records and packages the fonts.
+Only the publishing job has write access.
+It checks the ZIP hashes and confirms that the tag still points to the built commit before creating a release with generated notes.
+An existing release or draft blocks publication.
+If an upload fails, inspect GitHub Releases for a partial draft before retrying.
+
+| Asset for `v1.0.0` | Contents |
+| --- | --- |
+| `SebMono-v1.0.0-TTF.zip` | 80 desktop fonts grouped by family and `OFL.txt` |
+| `SebMono-v1.0.0-WOFF2.zip` | 80 web fonts grouped by family, `seb-mono.css` and `OFL.txt` |
+| `SHA256SUMS.txt` | SHA-256 hashes of both ZIP files |
+
+Keep the extracted stylesheet beside the five family folders so its relative URLs resolve.
+To verify both downloads, place the three assets together and run `shasum -a 256 -c SHA256SUMS.txt` in that directory.
+The local `build/SHA256SUMS.txt` covers the individual font files.
 
 ## Licensing and distribution
 

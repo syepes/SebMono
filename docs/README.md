@@ -65,6 +65,7 @@ Run the complete build again when you want to update the release and Studio text
 | Install or update desktop fonts on macOS and Linux | [Installation options](development.md#install-desktop-fonts) |
 | Refine a letterform, spacing or operator | [Design and visual editing](design.md) |
 | Use the CLI, export sources, run tests or check a release | [Development](development.md) |
+| Publish desktop and web fonts on GitHub | [Release workflow](development.md#publish-a-github-release) |
 | Follow an edit from source through Python and Rust to published fonts | [Architecture and source map](architecture.md) |
 | Measure build times, understand cache reuse or recover a build | [Performance and recovery](performance.md) |
 | Distribute fonts, engine code or Design Studio | [Licenses by component](../source/LICENSE.md) |

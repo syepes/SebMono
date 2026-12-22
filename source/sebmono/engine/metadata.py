@@ -1,10 +1,12 @@
 """Define desktop families, style labels and versioned naming records."""
 
+import os
 import tomllib
 
-from sebmono.paths import DESIGN, SOURCE
+from sebmono.engine.version import font_version
+from sebmono.paths import DESIGN
 
-VERSION = tomllib.loads((SOURCE / "pyproject.toml").read_text())["project"]["version"]
+VERSION = font_version(os.environ.get("SEBMONO_RELEASE_TAG"))
 X_HEIGHT = 546
 CAP_HEIGHT = 695
 SIZES = {
