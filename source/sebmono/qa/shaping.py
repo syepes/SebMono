@@ -6,7 +6,7 @@ import uharfbuzz as hb
 import unicodedata2 as unicodedata
 from fontTools.ttLib import TTFont
 
-from sebmono.engine.metadata import require, style_label
+from sebmono.engine.metadata import CAP_HEIGHT, X_HEIGHT, require, style_label
 
 OPERATORS = "-> <- => <= >= == != === !== /= |> <| <=> <-> <> && || ++ -- ::".split()
 
@@ -43,7 +43,7 @@ def check(path, family, width, leading, code):
         h.ascent - h.descent + h.lineGap == leading, f"Unexpected line height in {path}"
     )
     require(
-        (font["OS/2"].sxHeight, font["OS/2"].sCapHeight) == (520, 695),
+        (font["OS/2"].sxHeight, font["OS/2"].sCapHeight) == (X_HEIGHT, CAP_HEIGHT),
         f"Letter heights in {path}",
     )
     require("kern" not in font, f"Unexpected kerning table in {path}")

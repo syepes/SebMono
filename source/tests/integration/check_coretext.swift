@@ -2,6 +2,28 @@
 import CoreText
 import Foundation
 
+// Optional second directory contains the pre-change release.
+let reference = CommandLine.arguments.count > 2
+    ? URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true) : nil
+
+func lineBreaks(_ graphics: CGFont, size: CGFloat, width: Double) -> [Int] {
+    let font = CTFontCreateWithGraphicsFont(graphics, size, nil, nil)
+    let paragraph = String(repeating: "Observability across services, components and alerts. 0OQ 1Il rn m -> != é ", count: 4)
+    let text = NSAttributedString(string: paragraph, attributes: [
+        NSAttributedString.Key(kCTFontAttributeName as String): font
+    ])
+    let typesetter = CTTypesetterCreateWithAttributedString(text)
+    var breaks = [Int]()
+    var start = 0
+    while start < text.length {
+        let count = CTTypesetterSuggestLineBreak(typesetter, start, width)
+        precondition(count > 0)
+        start += count
+        breaks.append(start)
+    }
+    return breaks
+}
+
 let root = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
 let enumerator = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)!
 var families = [String: Set<String>]()
@@ -9,6 +31,18 @@ var names = Set<String>()
 for case let url as URL in enumerator where url.pathExtension == "ttf" {
     let source = CGDataProvider(url: url as CFURL)!
     let graphics = CGFont(source)!
+    if let reference {
+        let original = reference.appendingPathComponent(url.deletingLastPathComponent().lastPathComponent)
+            .appendingPathComponent(url.lastPathComponent)
+        let previous = CGFont(CGDataProvider(url: original as CFURL)!)!
+        for size: CGFloat in [12, 14, 16, 18] {
+            for width: Double in [480, 960] {
+                let before = lineBreaks(previous, size: size, width: width)
+                let after = lineBreaks(graphics, size: size, width: width)
+                precondition(before == after, "Wrap changed for \(url.lastPathComponent) at \(size) and \(width)")
+            }
+        }
+    }
     let font = CTFontCreateWithGraphicsFont(graphics, 13, nil, nil)
     let name = CTFontCopyPostScriptName(font) as String
     precondition(name == url.deletingPathExtension().lastPathComponent)

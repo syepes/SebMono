@@ -130,6 +130,8 @@ class ExportTests(TemporaryRoot):
         info = plistlib.loads(
             (self.root / "SebMonoNanoCode-Regular.ufo/fontinfo.plist").read_bytes()
         )
+        self.assertEqual(info["xHeight"], metadata.X_HEIGHT)
+        self.assertEqual(info["capHeight"], metadata.CAP_HEIGHT)
         self.assertEqual(info["copyright"], "\n".join(ofl.splitlines()[:2]))
         self.assertEqual(info["openTypeNameLicense"], ofl)
         self.assertEqual(info["openTypeNameLicenseURL"], "https://openfontlicense.org/")

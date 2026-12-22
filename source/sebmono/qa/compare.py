@@ -10,6 +10,7 @@ import uharfbuzz as hb
 from fontTools.ttLib import TTFont, TTLibError
 
 from sebmono.build import assemble
+from sebmono.engine.metadata import X_HEIGHT
 from sebmono.paths import BASELINE
 from sebmono.qa import shaping
 
@@ -66,7 +67,7 @@ def measure(path: Path) -> tuple[str, str, str]:
     changed, aligned = operator_counts(hb.Font(hb.Face(raw)), cell)
     cols14 = 960 * upm // (14 * cell)
     cols16 = 960 * upm // (16 * cell)
-    matched = 960 * 100 * x // (832 * cell) if x else "n/a"
+    matched = 960 * 1000 * x // (16 * X_HEIGHT * cell) if x else "n/a"
     x_px = f"{16 * x / upm:.2f}" if x else "n/a"
     density = (
         f"| {family} | {cell / upm:.4f} | {16 * cell / upm:.3f} | {x_px} | "
@@ -93,7 +94,7 @@ def report(root: Path, extra: list[Path]) -> str:
             "",
             "The comparison uses regular upright faces at weight 400 in a 960 px text area with no tracking or padding.",
             "The first two column counts use a fixed font size.",
-            "The last column resizes each face to an 8.32 px x-height, matching SebMono at 16 px.",
+            f"The last column resizes each face to an x-height of {16 * X_HEIGHT / 1000:g} px, matching SebMono at 16 px.",
             "These are geometry estimates before pixel rounding, terminal settings or fallback.",
             "",
             "| Face | Cell (em) | Cell at 16 px | x at 16 px | Cols at 14 px | Cols at 16 px | Cols at equal x-height |",

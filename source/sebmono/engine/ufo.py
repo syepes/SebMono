@@ -4,7 +4,7 @@ import plistlib
 
 from fontTools.designspaceLib import DesignSpaceDocument
 
-from sebmono.engine.metadata import NAMING
+from sebmono.engine.metadata import CAP_HEIGHT, NAMING, X_HEIGHT
 from sebmono.engine.model import CMAP
 
 ATTRS = ("xScale", "xyScale", "yxScale", "yScale", "xOffset", "yOffset")
@@ -78,8 +78,8 @@ def export(model, directory):
             unitsPerEm=1000,
             ascender=940,
             descender=-200,
-            xHeight=520,
-            capHeight=695,
+            xHeight=X_HEIGHT,
+            capHeight=CAP_HEIGHT,
             italicAngle=model.meta["angle"],
         ),
     )

@@ -21,7 +21,7 @@ Both forms resolve relative arguments inside `source/`.
 | `verify` | Check a release or one `--face`, with optional WezTerm checks via `--terminal`. |
 | `compare` | Measure Regular faces and references or use `--check` to test the [baseline](../.agents/skills/sebmono-compare/references/baseline.md). |
 | `audit` | Compare outlines, glyph order, coverage and advances with another build. |
-| `proof` | Render a small-size comparison with another build at 13 to 17 pixels. |
+| `proof` | Render a small-size comparison with another build at 12, 14, 16 and 18 pixels. |
 
 ## Install desktop fonts
 
@@ -146,9 +146,39 @@ uv run --locked --directory source sebmono proof .cache/fontc --code
 
 The audit checks glyph order, coverage, advances and outlines across both builds.
 Use `--face SebMonoNanoCode-Regular` on the audit for a single face.
-The small-size proof at `source/.cache/proof.png` samples 13 through 17 pixels.
+The small-size proof at `source/.cache/proof.png` samples 12, 14, 16 and 18 px on light and dark backgrounds.
 To compare a design experiment with the release, use `uv run --locked --directory source sebmono proof .. --out .cache/experiment` after a full build in that directory.
 Review style selection, ligatures, combining marks, box drawing and cursor alignment in the target application.
+
+## Compare layout with an earlier build
+
+Before editing the design, run a complete build and copy its output into a fresh reference directory.
+From the repository root, keep the same shell open for the comparison.
+
+```sh
+uv run --locked --directory source sebmono build
+reference=$(mktemp -d)
+cp -R build "$reference/"
+```
+
+After editing the design, rebuild and compare against that copy.
+
+```sh
+uv run --locked --directory source sebmono build
+uv run --locked --directory source sebmono verify --against "$reference"
+uv run --locked --directory source sebmono proof "$reference" --save .cache/regular.png
+uv run --locked --directory source sebmono proof "$reference" --style Italic --code --save .cache/italic-code.png
+```
+
+The [layout check](../source/sebmono/qa/density.py) compares Unicode mappings, glyph advances and line metrics for both file formats.
+It also shapes prose, accents and operators in the desktop fonts with features on and off.
+Use `audit` for two compilers building the same design, since an intentional outline change will fail that check.
+
+On macOS, the optional second directory adds line break comparisons at four sizes and two text widths to the Core Text check.
+
+```sh
+swift source/tests/integration/check_coretext.swift build/TTF "$reference/build/TTF"
+```
 
 ## Review a comparison
 

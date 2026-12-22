@@ -1,4 +1,4 @@
-"""Render a repeatable small-size comparison using FreeType via Pillow."""
+"""Render both builds at native pixel sizes in light and dark themes."""
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -6,46 +6,46 @@ from sebmono.engine import metadata
 from sebmono.engine.model import Face
 
 SAMPLES = (
-    "O0Q 1lI|! 8B rn m .,:; {}[]() /\\",
-    "if (i != 0 && l <= 1) x -> f(a.g);",
-    "ÁÉëç ñæ  0x00FF  │┌─┤│ █ ▕▌",
+    "0OQ 1Il|! 8B rn m .,:; {}[]() /\\ │┌─┤│ █ ▕▌",
+    "if (i != 0 && l <= 1) x -> f(a.g); // Áëç ñæ",
+    "Hello, let’s review observability across services.",
+    "Components, alerts and notifications. Éé Åå",
 )
-SIZES = (13, 14, 15, 16, 17)
+SIZES = (12, 14, 16, 18)
+THEMES = (("#fafaf8", "#182125", "#196b60"), ("#172126", "#f2f6f7", "#87dccc"))
 
 
 def render(reference, out, style, code, save):
-    # Use integer pixel coordinates, with no interpolation or screenshot scaling.
-    image = Image.new("RGB", (1150, len(metadata.SIZES) * 245), "#f6f7f4")
+    # Draw without resizing so the 12 px samples can expose missing strokes.
+    width, height = 530, 174
+    image = Image.new("RGB", (2 * width, len(metadata.SIZES) * len(THEMES) * height))
     draw = ImageDraw.Draw(image)
     for index, family in enumerate(metadata.SIZES):
         face = Face(family, style, code)
         for column, root in enumerate((reference, out)):
             file = root / face.path("TTF")
-            x = column * 575
-            y = index * 245
-            bg, fg = (
-                ("#f6f7f4", "#172523") if index % 2 == 0 else ("#132625", "#eff7f5")
-            )
-            draw.rectangle((x, y, x + 574, y + 244), fill=bg)
-            draw.text(
-                (x + 15, y + 9),
-                family
-                + "   /   "
-                + ("Candidate" if column else "Reference")
-                + "   /   "
-                + style,
-                fill=fg,
-            )
-            for i, size in enumerate(SIZES):
-                font = ImageFont.truetype(str(file), size)
-                line = SAMPLES[i % len(SAMPLES)]
-                draw.text((x + 15, y + 34 + 40 * i), str(size), fill=fg)
-                draw.text((x + 55, y + 29 + 40 * i), line, fill=fg, font=font)
-                advance = font.getlength(line)
-                expected = len(line) * font.getlength("0")
-                if abs(advance - expected) > len(line) / 64:
-                    raise ValueError(
-                        f"{face.stem}: advance {advance} expected {expected}"
-                    )
+            x = column * width
+            label = "Candidate" if column else "Reference"
+            edition = "Code" if code else "Standard"
+            for theme, (bg, fg, accent) in enumerate(THEMES):
+                y = (len(THEMES) * index + theme) * height
+                draw.rectangle((x, y, x + width - 1, y + height - 1), fill=bg)
+                draw.text(
+                    (x + 16, y + 11),
+                    f"{family}   /   {edition} {style}   /   {label}",
+                    fill=accent,
+                    font_size=14,
+                )
+                for i, (size, line) in enumerate(zip(SIZES, SAMPLES, strict=True)):
+                    font = ImageFont.truetype(str(file), size)
+                    baseline = y + 53 + 32 * i
+                    draw.text((x + 16, baseline), f"{size}px", fill=accent, anchor="ls")
+                    draw.text((x + 57, baseline), line, fill=fg, font=font, anchor="ls")
+                    advance = font.getlength(line)
+                    expected = len(line) * font.getlength("0")
+                    if abs(advance - expected) > len(line) / 64:
+                        raise ValueError(
+                            f"{face.stem}: advance {advance} expected {expected}"
+                        )
     save.parent.mkdir(exist_ok=True, parents=True)
     image.save(save)

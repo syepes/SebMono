@@ -101,7 +101,7 @@ class ModelTests(unittest.TestCase):
 
     def test_narrow_dots(self):
         params = json.loads((DESIGN / "parameters.json").read_text())
-        params["families"] = {}
+        del params["families"]["Nano"]["dotGain"]
         neutral = Model(self.face, [], params)
         self.assertEqual(neutral.glyph("O"), self.model.glyph("O"))
         for name in ("period", "uniA78F"):

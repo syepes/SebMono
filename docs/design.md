@@ -6,7 +6,7 @@
 
 SebMono uses a 1,000-unit em.
 Each [width](../README.md#choose-a-width-and-style) has its own cell advance, from 416 units in Nano to 515 in Comfortable.
-The x-height is 520 units and the capital height is 695 units across all five widths.
+The x-height is 546 units and the capital height is 695 units across all five widths.
 A change to the outline can adjust the space on either side of a letter while keeping the advance fixed.
 
 Check a change at reading size in [Compare.html](../Compare.html).
@@ -22,6 +22,38 @@ Start at 16 px with Regular upright, then check italics, heavier weights and bot
 Each face maps 7,730 Unicode characters.
 The engine also stores internal glyphs, components, accent positioning and substitution rules.
 Review the [shaping checks](../source/sebmono/qa/shaping.py) when editing operators or marks.
+
+## Readability at 12 to 18 px
+
+The [optical adjustments](../source/sebmono/engine/optical.py) reshape SebMono’s own outlines before the normal transforms and Studio edits.
+Victor Mono Regular serves as a visual reference for lighter text, taller lowercase letters and more open curves.
+The original cell width and line spacing stay fixed for every family.
+
+| Family | Original Regular `o` stroke | Revised stroke | Cell width |
+| --- | ---: | ---: | ---: |
+| Nano | 74 | 68 | 416 |
+| Micro | 75 | 68 | 430 |
+| Slim | 77 | 67 | 475 |
+| Compact | 77 | 65 | 495 |
+| Comfortable | 78 | 64 | 515 |
+
+Measure the left stroke halfway up the upright `o` in font units.
+The [before and after proof](readability.png) shows the original build on the left and the revised build on the right.
+View the image at its native resolution to judge the smallest sizes.
+
+- Set `strokeReduction` in [parameters.json](../source/design/parameters.json) for one family at a time.
+  The value specifies the nominal reduction of a straight Regular stem in font units.
+  The adjustment tapers to 70% at Bold and is smaller for punctuation.
+- The stroke adjustment follows the contour direction and moves nearby points together to protect short segments.
+  The engine opens the ends of `a`, `c`, `e` and `s` and adds a short flag to `l` along the stem’s slope.
+- The lowercase body rises from 520 to 546 units, tapering back to the original ascender height.
+  Check the space above `é`, `å` and `i` whenever you adjust the [letter heights](../source/sebmono/engine/metadata.py).
+  The UFO exporter and both font compilers use the same height values.
+- The correction applies to the Latin letters, figures and punctuation listed in `optical.py`.
+  Composites inherit the adjusted base outlines.
+  Test any new text outlines in both slopes and both editions before adding them to the list.
+
+Use the [layout comparison](development.md#compare-layout-with-an-earlier-build) before refreshing the baseline.
 
 ## Draw and save
 

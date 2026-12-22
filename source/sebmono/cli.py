@@ -69,6 +69,9 @@ def parser():
     )
     verify.add_argument("--face", choices=FACES, metavar="POSTSCRIPT_NAME")
     verify.add_argument(
+        "--against", type=Path, help="Compare layout with an original build"
+    )
+    verify.add_argument(
         "--terminal", action="store_true", help="Also test rendering with WezTerm"
     )
 
@@ -129,6 +132,11 @@ def dispatch(args):
             from sebmono.qa.verify import verify
 
             verify(args.root, args.face)
+            if args.against:
+                from sebmono.qa import density
+
+                faces = [FACES[args.face]] if args.face else FACES.values()
+                density.check(args.against, args.root, faces)
             if args.terminal:
                 from sebmono.qa import terminal
 

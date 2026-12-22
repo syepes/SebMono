@@ -85,6 +85,8 @@ def compile_face(face, stage, edits=None, params=None, backend="direct"):
                 )
             )
         )
+        f["OS/2"].sxHeight = metadata.X_HEIGHT
+        f["OS/2"].sCapHeight = metadata.CAP_HEIGHT
         if face.code:
             attach_code(f)
         f["post"].isFixedPitch = 1

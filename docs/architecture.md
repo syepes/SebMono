@@ -31,7 +31,9 @@ Paths in the table are relative to `source/`.
    [The model](../source/sebmono/engine/model.py) combines these with the Unicode map, glyph inventory and the masters for the selected width and slope.
 2. [Geometry](../source/sebmono/engine/geometry.py) selects the matching contour or component structure and interpolates compatible weights.
    The [Rust extension](../source/crates/geometry/src/lib.rs) handles numeric operations.
-3. The engine applies shared, family and glyph parameters in that order.
+3. [Optical adjustments](../source/sebmono/engine/optical.py) refine the selected text outlines, preserve the cell grid and reposition common accents on the taller lowercase letters.
+   The same model feeds Studio, direct compilation and UFO export.
+4. The engine applies shared, family and glyph transforms in that order.
    It verifies the base coordinates before adding saved point adjustments.
    A stale adjustment stops the operation so the author can review it against the new geometry.
 

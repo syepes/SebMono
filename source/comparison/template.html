@@ -116,6 +116,16 @@ const samples = {
   'SQL': ['SELECT service_id, count(*) AS total, max(duration_ms) AS peak', 'FROM request_logs', "WHERE status >= 500 AND region = 'eu-west-1'",'GROUP BY service_id ORDER BY total DESC LIMIT 20;'],
   'JSON': ['{', '  "id": "0O1Il-8B5S", "enabled": true,', '  "hosts": ["edge01.local", "edge02.local"], "timeout_ms": 1500', '}'],
   'YAML': ['apiVersion: apps/v1', 'kind: Deployment', 'metadata:', '  name: queue-worker-01', '  labels: { region: eu-west-1, tier: internal }'],
+  'Prose': [
+    'Hello,',
+    '',
+    'Let’s review observability across services and components. We’ll look at the new dashboard, compare alerts and check how each team receives notifications.',
+    '',
+    'Meeting notes',
+    '• Compare response times across regions.',
+    '• Review API errors and retry limits.',
+    '• Confirm the next release date.'
+  ],
   'Readability': ['O0Q  1Il|!  8B  5S  2Z  6G  9g  rn m  cl d  vv w  () [] {}  .,:;', 'ÀÉÎÖÜ  Çàèëñ  français  São Paulo  Ångström  Œuvre  déjà vu  10⁻³', '┌──────────────┬──────────────┐', '│ qypgj_ÁÉïçñ  │ 01:23:45.678 │','└──────────────┴──────────────┘'],
   'Fixed-width grid': ['|iiiiiiiiiiiiiiiiiiii|     |00000000000000000000|','|WWWWWWWWWWWWWWWWWWWW|     |....................|','|####################|     |                    |','|->->->->->->->->->->|     |&&&&&&&&&&&&&&&&&&&&|'],
   'Your text': []

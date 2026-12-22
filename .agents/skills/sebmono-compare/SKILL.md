@@ -36,14 +36,15 @@ Use Readability, Fixed-width grid, Operators, Terminal and Logs in both themes.
 Toggle Code features and compare Standard.
 The references stay upright at 400 and share the feature toggle.
 
+For a redesign, run `uv run --locked --directory source sebmono verify .cache/review --against ..` to check layout against the original release.
 For two complete builds, run `uv run --locked --directory source sebmono proof .. --out .cache/review --code`.
-Inspect `source/.cache/proof.png` at its original size for 13 through 17 pixel text.
+Inspect `source/.cache/proof.png` at its original size for 12, 14, 16 and 18 pixel text.
 Run `uv run --locked --directory source sebmono verify --terminal` for WezTerm file selection and actual cell advances at 11 through 14 points.
 Report client, font, point size, DPI and rounding separately from the browser estimates.
 
 Compare advances in em using each file's units per em.
 The fixed-size estimate is `floor(960 × UPM / (px × advance))`.
-The equal-height estimate is `floor(960 × sxHeight / (8.32 × advance))`.
+The equal-height estimate is `floor(960 × sxHeight / (8.736 × advance))`.
 Check fallback and missing characters before attributing a visual difference to the design.
 
 ## Refresh an intentional baseline

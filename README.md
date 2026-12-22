@@ -19,7 +19,9 @@ The page includes all the fonts it needs.
 | SebMono Comfortable | 0.515 | 1.25 em | 116 |
 
 Column counts are estimates before pixel rounding.
-All widths share an x-height of 0.52 em and a capital height of 0.695 em.
+All widths share an x-height of 0.546 em and a capital height of 0.695 em.
+Open curves in `c` and `e` and a short top stroke on `l` help distinguish letters at small sizes.
+Try the **Prose** and **Readability** samples in [Compare.html](Compare.html) at 12 to 18 px.
 Combining marks take no extra space.
 
 Each family has **16 styles** across Regular, Medium, SemiBold and Bold, with matching italics and two editions.
@@ -44,50 +46,36 @@ See [installation locations and troubleshooting](docs/development.md#install-des
 To install just one width manually, open its folder under `build/TTF/` and install the 16 TTF files with your system font manager.
 On macOS, open the files in Font Book and click **Install**.
 
-Restart open apps and choose **SebMono Micro** and **Regular** or **Regular Code**.
-
-Apps with only a family picker may select Standard.
-Turning on ligatures cannot switch editions.
+Restart your apps after installation.
 
 ## Configure your app
 
-Merge these settings into your existing configuration.
-Replace `SebMono Micro` with the width you installed.
+Choose **Regular** for literal operators or **Regular Code** for joined operators with the same character spacing.
+If your font picker groups both styles, select **SebMono Micro** first, then choose the style.
+For apps that accept a family name, use the names below.
 
-### Zellij
+| Width | Regular | Regular Code |
+| --- | --- | --- |
+| Nano | `SebMono Nano` | `SebMono Nano Code` |
+| Micro | `SebMono Micro` | `SebMono Micro Code` |
+| Slim | `SebMono Slim` | `SebMono Slim Code` |
+| Compact | `SebMono Compact` | `SebMono Compact Code` |
+| Comfortable | `SebMono Comfortable` | `SebMono Comfortable Code` |
 
-For `zellij terminal`, add this block to `~/.config/zellij/config.kdl`.
-If you run `zellij` inside another terminal, set that terminal's font instead.
+Some apps only see the grouped family and may fall back to another font when you request the Code name.
+Turning on ligatures alone cannot switch editions.
+[Check the result](#check-your-font) after applying the settings.
 
-```kdl
-terminal {
-    font "SebMono Micro"
-    font_size 13
-}
-```
+Choose one example for your app and merge it into your existing configuration.
+Replace `Micro` throughout with your preferred width.
 
-[Zellij desktop, host terminal and web client settings](docs/configuration.md#zellij)
-
-### Zed editor
-
-Set the UI, editor and integrated terminal in your user `settings.json`.
-The Agent panel, Markdown preview and Mermaid labels inherit these families unless you override them.
-
-```json
-{
-  "ui_font_family": "SebMono Micro",
-  "ui_font_size": 16,
-  "buffer_font_family": "SebMono Micro",
-  "buffer_font_size": 16,
-  "terminal": { "font_family": "SebMono Micro", "font_size": 16 }
-}
-```
-
-[Zed settings for the Agent panel, Markdown and Mermaid](docs/configuration.md#zed-editor)
+[WezTerm](#wezterm) · [Zellij](#zellij) · [Zed](#zed-editor) · [VS Code](#vs-code)
 
 ### WezTerm
 
-Use this in `~/.wezterm.lua` for terminal text and the fancy tab bar.
+Use `~/.wezterm.lua` for terminal text and the fancy tab bar.
+
+**Regular**
 
 ```lua
 local wezterm = require 'wezterm'
@@ -95,24 +83,161 @@ local font = wezterm.font("SebMono Micro")
 return {
   font = font,
   font_size = 13,
+  harfbuzz_features = { "calt=0" },
   window_frame = { font = font, font_size = 13 },
 }
 ```
 
-[WezTerm Code styles and measured cell widths](docs/configuration.md#wezterm)
+**Regular Code**
+
+```lua
+local wezterm = require 'wezterm'
+local font = wezterm.font("SebMono Micro Code")
+return {
+  font = font,
+  font_size = 13,
+  harfbuzz_features = { "calt=1" },
+  window_frame = { font = font, font_size = 13 },
+}
+```
+
+Run `wezterm ls-fonts --text "a->b && c"` and check the file path.
+For Micro, expect `SebMonoMicro-Regular.ttf` or `SebMonoMicroCode-Regular.ttf`.
+If the wrong file loads, see [WezTerm font directories and style rules](docs/configuration.md#wezterm).
+
+### Zellij
+
+When you run `zellij` inside [WezTerm](#wezterm), [Zed](#zed-editor) or [VS Code](#vs-code), configure the host terminal.
+The host draws the panes, tabs and status bar.
+
+For the [built-in terminal](https://zellij.dev/documentation/terminal-options.html) in Zellij 0.46 or later, use `~/.config/zellij/config.kdl` and launch `zellij terminal`.
+
+**Regular**
+
+```kdl
+terminal {
+    font "SebMono Micro"
+    font_size 13
+    font_weight "regular"
+    ligatures false
+}
+```
+
+**Regular Code**
+
+```kdl
+terminal {
+    font "SebMono Micro Code"
+    font_size 13
+    font_weight "regular"
+    ligatures true
+}
+```
+
+If the built-in terminal cannot find the Code family, start `zellij` inside WezTerm configured for Regular Code.
+See [Zellij desktop, host terminal and web client settings](docs/configuration.md#zellij).
+
+### Zed editor
+
+Run `zed: open settings file` from the command palette and merge these keys into your user `settings.json`.
+Keep any other keys in the existing `terminal` object.
+The examples cover the interface, editor buffers and integrated terminal.
+
+**Regular**
+
+```json
+{
+  "ui_font_family": "SebMono Micro",
+  "ui_font_size": 16,
+  "ui_font_weight": 400,
+  "ui_font_features": { "calt": false },
+  "buffer_font_family": "SebMono Micro",
+  "buffer_font_size": 16,
+  "buffer_font_weight": 400,
+  "buffer_font_features": { "calt": false },
+  "terminal": {
+    "font_family": "SebMono Micro",
+    "font_size": 16,
+    "font_features": { "calt": false }
+  }
+}
+```
+
+**Regular Code**
+
+```json
+{
+  "ui_font_family": "SebMono Micro Code",
+  "ui_font_size": 16,
+  "ui_font_weight": 400,
+  "ui_font_features": { "calt": true },
+  "buffer_font_family": "SebMono Micro Code",
+  "buffer_font_size": 16,
+  "buffer_font_weight": 400,
+  "buffer_font_features": { "calt": true },
+  "terminal": {
+    "font_family": "SebMono Micro Code",
+    "font_size": 16,
+    "font_features": { "calt": true }
+  }
+}
+```
+
+Zed documents [terminal font features](https://zed.dev/docs/reference/all-settings#terminal-font-features) for macOS and Windows.
+If other panels use a different font, check [Agent, Markdown and Mermaid overrides](docs/configuration.md#zed-editor).
 
 ### VS Code
 
-Add these keys to your user `settings.json`.
+Run **Preferences: Open User Settings (JSON)** from the Command Palette.
+Set the editor and [integrated terminal](https://code.visualstudio.com/docs/terminal/appearance#_ligatures) separately in `settings.json`.
+These settings leave menus and the sidebar unchanged.
+
+**Regular**
 
 ```json
 {
   "editor.fontFamily": "'SebMono Micro', monospace",
-  "terminal.integrated.fontFamily": "'SebMono Micro', monospace"
+  "editor.fontWeight": "400",
+  "editor.fontLigatures": false,
+  "terminal.integrated.fontFamily": "'SebMono Micro', monospace",
+  "terminal.integrated.fontWeight": "400",
+  "terminal.integrated.fontLigatures.enabled": false
 }
 ```
 
-[VS Code ligature settings](docs/configuration.md#vs-code)
+**Regular Code**
+
+```json
+{
+  "editor.fontFamily": "'SebMono Micro Code', monospace",
+  "editor.fontWeight": "400",
+  "editor.fontLigatures": true,
+  "terminal.integrated.fontFamily": "'SebMono Micro Code', monospace",
+  "terminal.integrated.fontWeight": "400",
+  "terminal.integrated.fontLigatures.enabled": true
+}
+```
+
+### Check your font
+
+Paste these lines into a plain text buffer.
+
+```text
+|-> => != === &&|
+|123456789012345|
+```
+
+For the same check in a new terminal, run the following command.
+
+```sh
+printf '%s\n' '|-> => != === &&|' '|123456789012345|'
+```
+
+With Regular, each operator shows its individual characters.
+With Regular Code and contextual alternates (`calt`) enabled, the operators join visually.
+The closing bars should line up in both styles.
+If the Code family is missing from the app’s font list, check whether it offers **Regular Code** as a style under **SebMono Micro**.
+If the bars drift or Code still looks like Regular, [check font selection and fallback](docs/configuration.md#troubleshooting).
 
 ### Browsers and websites
 

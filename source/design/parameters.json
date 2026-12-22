@@ -1,8 +1,11 @@
 {
-  "shared": {"scaleX": 1, "scaleY": 1, "shear": 0, "dx": 0, "dy": 0},
+  "shared": {"scaleX": 1, "scaleY": 1, "shear": 0, "dx": 0, "dy": 0, "strokeReduction": 0},
   "families": {
-    "Nano": {"dotGain": 0.05},
-    "Micro": {"dotGain": 0.035}
+    "Nano": {"dotGain": 0.05, "strokeReduction": 6},
+    "Micro": {"dotGain": 0.035, "strokeReduction": 7},
+    "Slim": {"strokeReduction": 10},
+    "Compact": {"strokeReduction": 12},
+    "Comfortable": {"strokeReduction": 14}
   },
   "glyphs": {}
 }

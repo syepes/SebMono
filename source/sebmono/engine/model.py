@@ -8,7 +8,7 @@ from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
 
-from sebmono.engine import geometry, metadata
+from sebmono.engine import geometry, metadata, optical
 from sebmono.paths import DESIGN
 
 WEIGHTS = metadata.WEIGHTS
@@ -98,6 +98,11 @@ class Model:
         advance, pattern = branch[:2]
         width = advance * face.width
         coords = geometry.coordinates(branch, w)
+        coords = optical.refine(
+            name, width, pattern, coords, self.settings["strokeReduction"], w
+        )
+        if name == "l":
+            pattern, coords = optical.add_flag(pattern, coords, width)
         local = self.params["glyphs"].get(name, {})
         coords = geometry.apply(
             name, width, pattern, coords, self.settings | local, local

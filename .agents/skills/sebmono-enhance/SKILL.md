@@ -46,6 +46,6 @@ Keep advances fixed and check dependent marks, accents and punctuation.
 
 Use [the build skill](../sebmono-build/SKILL.md) for a focused experiment.
 For a full design comparison, build with `--out .cache/review` and run `uv run --locked --directory source sebmono proof .. --out .cache/review --code`.
-Review 13 through 17 pixel samples, both themes, upright and italic shapes, and affected weights.
+Review 12, 14, 16 and 18 pixel samples, both themes, upright and italic shapes, and affected weights.
 Check `0OQ 1Il rn m .,:; && -> é │└─` and the original sample in the target application.
 Rebuild the release when requested, reload Studio, and [compare the result](../sebmono-compare/SKILL.md).

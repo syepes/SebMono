@@ -5,6 +5,8 @@ import tomllib
 from sebmono.paths import DESIGN, SOURCE
 
 VERSION = tomllib.loads((SOURCE / "pyproject.toml").read_text())["project"]["version"]
+X_HEIGHT = 546
+CAP_HEIGHT = 695
 SIZES = {
     "Nano": (416, 1200),
     "Micro": (430, 1200),
